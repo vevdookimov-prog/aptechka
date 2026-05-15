@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#ffffff" />
+<title>Аптечка</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f2f2f7;
+    --text: #1c1c1e;
+    --text-soft: #6e6e73;
+    --text-faint: #aeaeb2;
+    --accent: #007aff;
+    --accent-soft: #e8f1ff;
+    --danger: #ff3b30;
+    --success: #34c759;
+    --warn: #ff9500;
+    --line: #e5e5ea;
+    --card: #ffffff;
+    --safe-top: env(safe-area-inset-top);
+    --safe-bot: env(safe-area-inset-bottom);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --bg-soft: #1c1c1e;
+      --text: #ffffff;
+      --text-soft: #98989f;
+      --text-faint: #5b5b60;
+      --accent: #0a84ff;
+      --accent-soft: #1c2a3f;
+      --danger: #ff453a;
+      --success: #30d158;
+      --warn: #ff9f0a;
+      --line: #2c2c2e;
+      --card: #1c1c1e;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bot) + 100px);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 4px 0 18px;
+    letter-spacing: -0.5px;
+  }
+  .subtitle {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin: -12px 0 16px;
+  }
+
+  .field {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    background: var(--bg-soft);
+    border: none;
+    border-radius: 12px;
+    padding: 14px 44px 14px 16px;
+    font: inherit;
+    color: var(--text);
+    outline: none;
+    transition: background 0.15s;
+  }
+  .field input:focus,
+  .field textarea:focus { background: var(--card); box-shadow: 0 0 0 2px var(--accent); }
+  .field textarea {
+    min-height: 90px;
+    resize: none;
+    padding-right: 16px;
+    font-size: 16px;
+  }
+  .field .icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-faint);
+    pointer-events: none;
+  }
+  .field .clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--text-faint);
+    color: var(--bg);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .field.has-value .clear { display: flex; }
+  .field.has-value .icon { display: none; }
+
+  .results {
+    margin-top: -6px;
+    margin-bottom: 14px;
+  }
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .result-card.available { border-color: var(--success); background: rgba(52,199,89,0.08); }
+  .result-card.unavailable { border-color: var(--line); opacity: 0.85; }
+  .result-card .meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .result-card .name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .result-card .desc {
+    color: var(--text-soft);
+    font-size: 13px;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .qty-badge {
+    flex-shrink: 0;
+    background: var(--success);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    min-width: 56px;
+    text-align: center;
+  }
+  .qty-badge.zero { background: var(--text-faint); }
+  .qty-badge.many { background: var(--warn); }
+
+  .ai-card {
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+  .ai-card .ai-label {
+    font-size: 12px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .ai-card .ai-rec {
+    margin: 8px 0;
+  }
+  .ai-card .ai-rec strong { font-weight: 600; }
+  .ai-card .ai-empty { color: var(--text-soft); font-style: italic; }
+
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 24px 0 10px;
+  }
+  .section-title h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.3px;
+  }
+  .section-title .count {
+    color: var(--text-soft);
+    font-size: 13px;
+  }
+
+  .inventory-list {
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .inv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    gap: 10px;
+  }
+  .inv-row:last-child { border-bottom: none; }
+  .inv-row .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+  }
+  .inv-row .dose {
+    color: var(--text-soft);
+    font-size: 13px;
+    margin-left: 6px;
+  }
+
+  .actions {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    padding: 10px 16px calc(var(--safe-bot) + 10px);
+    background: linear-gradient(to top, var(--bg) 70%, transparent);
+    display: flex;
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .btn {
+    flex: 1;
+    height: 50px;
+    border: none;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.05s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-add { background: var(--accent); color: white; }
+  .btn-remove { background: var(--bg-soft); color: var(--danger); border: 1px solid var(--line); }
+
+  .sheet-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 50;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .sheet-backdrop.open { display: block; opacity: 1; }
+  .sheet {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--bg);
+    border-radius: 16px 16px 0 0;
+    z-index: 60;
+    transform: translateY(100%);
+    transition: transform 0.25s ease-out;
+    padding: 8px 16px calc(var(--safe-bot) + 16px);
+    max-height: 85vh;
+    overflow-y: auto;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .sheet.open { transform: translateY(0); }
+  .sheet .grabber {
+    width: 38px; height: 5px;
+    background: var(--line);
+    border-radius: 99px;
+    margin: 6px auto 12px;
+  }
+  .sheet h3 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .suggestions {
+    max-height: 320px;
+    overflow-y: auto;
+    margin-top: 6px;
+  }
+  .sug-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .sug-row:last-child { border-bottom: none; }
+  .sug-row .name { font-size: 16px; }
+  .sug-row .tag {
+    font-size: 11px;
+    color: var(--text-soft);
+    background: var(--bg-soft);
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .sug-row .tag.new { background: var(--accent-soft); color: var(--accent); }
+  .sug-empty {
+    color: var(--text-soft);
+    padding: 18px 4px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .sheet .field input { font-size: 16px; }
+
+  .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .qty-controls button {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .qty-controls span {
+    flex: 1;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .sheet .confirm {
+    width: 100%;
+    margin-top: 16px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    font: inherit;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .sheet .confirm.danger { background: var(--danger); }
+  .sheet .confirm:disabled { opacity: 0.4; }
+
+  .disclaimer {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-align: center;
+    margin: 20px 0 8px;
+    line-height: 1.5;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--text-soft);
+    padding: 32px 16px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Аптечка</h1>
+<p class="subtitle">Поиск, советы и учёт лекарств</p>
+
+<div class="field" id="searchField">
+  <input id="searchInput" type="search" placeholder="Найти лекарство…" autocomplete="off" spellcheck="false" />
+  <span class="icon">🔍</span>
+  <button class="clear" type="button" aria-label="Clear">✕</button>
+</div>
+<div class="results" id="searchResults"></div>
+
+<div class="field" id="aiField">
+  <textarea id="aiInput" placeholder="Что болит? Опишите симптомы (например, болит горло и температура)…" autocomplete="off"></textarea>
+</div>
+<div class="ai-card" id="aiCard" style="display:none">
+  <div class="ai-label">Совет</div>
+  <div id="aiContent"></div>
+</div>
+
+<div class="section-title">
+  <h2>В аптечке</h2>
+  <span class="count" id="invCount"></span>
+</div>
+<div class="inventory-list" id="inventoryList"></div>
+
+<p class="disclaimer">Это не медицинская консультация. При серьёзных симптомах обратитесь к врачу.</p>
+
+<div class="actions">
+  <button class="btn btn-add" id="btnAdd">+ Добавить</button>
+  <button class="btn btn-remove" id="btnRemove">− Убрать</button>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+<!-- ADD sheet -->
+<div class="sheet" id="addSheet">
+  <div class="grabber"></div>
+  <h3>Добавить лекарство</h3>
+  <div class="field" id="addField">
+    <input id="addInput" type="search" placeholder="Название…" autocomplete="off" spellcheck="false" />
+    <span class="icon">🔍</span>
+    <button class="clear" type="button" aria-label="Clear">✕</button>
+  </div>
+  <div class="suggestions" id="addSuggestions"></div>
+  <div id="addQtySection" style="display:none">
+    <div class="qty-controls">
+      <button id="addMinus">−</button>
+      <span id="addQty">1</span>
+      <button id="addPlus">+</button>
+    </div>
+    <button class="confirm" id="addConfirm">Добавить</button>
+  </div>
+</div>
+
+<!-- REMOVE sheet -->
+<div class="sheet" id="removeSheet">
+  <div class="grabber"></div>
+  <h3>Убрать из аптечки</h3>
+  <div class="field" id="removeField">
+    <input id="removeInput" type="search" placeholder="Что убрать…" autocomplete="off" spellcheck="false" />
+    <span class="icon">🔍</span>
+    <button class="clear" type="button" aria-label="Clear">✕</button>
+  </div>
+  <div class="suggestions" id="removeSuggestions"></div>
+  <div id="removeQtySection" style="display:none">
+    <div class="qty-controls">
+      <button id="removeMinus">−</button>
+      <span id="removeQty">1</span>
+      <button id="removePlus">+</button>
+    </div>
+    <button class="confirm danger" id="removeConfirm">Убрать</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Initial inventory — parsed from user's list with quantities
+   ============================================================ */
+const INITIAL_INVENTORY = [
+  { name: "Лазолван Макс", nameEn: "Lazolvan Max", qty: 1, desc: "Амброксол — отхаркивающее, при влажном кашле.", tags: ["кашель","влажный кашель","мокрота","бронхит","cough","wet cough","phlegm","bronchitis"] },
+  { name: "Монурал", nameEn: "Monural", dose: "3г", qty: 1, desc: "Фосфомицин — антибиотик при цистите (одна доза).", tags: ["цистит","инфекция мочевыводящих","больно писать","UTI","cystitis","bladder infection","urinary tract infection"] },
+  { name: "Зинат", nameEn: "Zinnat", dose: "500мг", qty: 1, desc: "Цефуроксим — антибиотик при бактериальных инфекциях ЛОР и дыхательных путей.", tags: ["антибиотик","ангина","бронхит","отит","синусит","antibiotic","sore throat","sinusitis","tonsillitis"] },
+  { name: "Ципролет", nameEn: "Ciprolet", qty: 2, desc: "Ципрофлоксацин — антибиотик широкого спектра.", tags: ["антибиотик","инфекция","цистит","понос с температурой","antibiotic","UTI","bacterial infection"] },
+  { name: "ФЛУифорт", nameEn: "Fluifort", qty: 2, desc: "Карбоцистеин — разжижает мокроту при кашле.", tags: ["кашель","мокрота","бронхит","cough","phlegm","mucus"] },
+  { name: "Ovulation test", nameEn: "Ovulation test", qty: 1, desc: "Тест на овуляцию.", tags: ["овуляция","ovulation","fertility","зачатие"] },
+  { name: "Назонекс", nameEn: "Nasonex", qty: 3, desc: "Мометазон — спрей при аллергическом рините и заложенности.", tags: ["аллергия","заложенность носа","насморк","ринит","сенная лихорадка","allergy","nasal congestion","hay fever","rhinitis"] },
+  { name: "Сумамед", nameEn: "Sumamed", qty: 2, desc: "Азитромицин — антибиотик 3-дневный курс.", tags: ["антибиотик","ангина","бронхит","пневмония","antibiotic","sore throat","bronchitis"] },
+  { name: "Азитромицин-акрихин", nameEn: "Azithromycin", qty: 1, desc: "Азитромицин — антибиотик.", tags: ["антибиотик","ангина","бронхит","antibiotic"] },
+  { name: "Клацид", nameEn: "Klacid", qty: 3, desc: "Кларитромицин — антибиотик при ЛОР и респираторных инфекциях.", tags: ["антибиотик","ангина","синусит","бронхит","antibiotic","sinusitis"] },
+  { name: "Logest", nameEn: "Logest", qty: 3, desc: "Оральный контрацептив.", tags: ["контрацепция","ОК","противозачаточные","contraceptive","birth control"] },
+  { name: "Ренальгин", nameEn: "Renalgan", qty: 2, desc: "Спазмолитик + анальгетик, при почечной/желудочной колике.", tags: ["боль","спазм","почечная колика","живот болит","kidney pain","cramp","abdominal pain"] },
+  { name: "Ascorutin", nameEn: "Ascorutin", qty: 1, desc: "Витамин C + рутин — укрепляет сосуды, при простуде.", tags: ["витамин","иммунитет","сосуды","носовое кровотечение","vitamin C","immunity"] },
+  { name: "Респеро Миртол", nameEn: "Respero Myrtol", qty: 3, desc: "Миртол — при бронхите, синусите, кашле.", tags: ["кашель","бронхит","синусит","cough","bronchitis","sinusitis"] },
+  { name: "Етамзилат-КВ", nameEn: "Etamsylate", qty: 1, desc: "Останавливает кровотечения (носовые, обильные месячные).", tags: ["кровотечение","носовое кровотечение","обильные месячные","bleeding","heavy period","nosebleed"] },
+  { name: "Макмирор", nameEn: "Macmiror", qty: 2, desc: "Нифурател — при кишечных и вагинальных инфекциях.", tags: ["вагинальная инфекция","молочница","кишечная инфекция","лямблии","vaginal infection","giardiasis"] },
+  { name: "Целиста", nameEn: "Celesta", qty: 1, desc: "Эсциталопрам — антидепрессант (по назначению врача).", tags: ["депрессия","тревога","антидепрессант","depression","anxiety"] },
+  { name: "Echinaforce", nameEn: "Echinaforce", qty: 1, desc: "Эхинацея — поддержка иммунитета при простуде.", tags: ["иммунитет","простуда","ОРВИ","cold","immunity","flu prevention"] },
+  { name: "Флуконазол", nameEn: "Fluconazole", qty: 3, desc: "Противогрибковое, при молочнице.", tags: ["молочница","грибок","кандидоз","yeast infection","candida","thrush"] },
+  { name: "Бактробан", nameEn: "Bactroban", qty: 1, desc: "Мупироцин — мазь от бактериальных инфекций кожи.", tags: ["рана","инфекция кожи","ячмень","skin infection","wound","impetigo"] },
+  { name: "Зиртек", nameEn: "Zyrtec", qty: 1, desc: "Цетиризин — антигистаминное от аллергии.", tags: ["аллергия","зуд","крапивница","сенная лихорадка","allergy","itching","hives","hay fever"] },
+  { name: "Hasco sept", nameEn: "Hasco-sept", qty: 1, desc: "Антисептик для горла (леденцы/спрей).", tags: ["боль в горле","ангина","sore throat","throat lozenge"] },
+  { name: "Полидекса", nameEn: "Polydexa", qty: 1, desc: "Капли/спрей при гнойном насморке или отите.", tags: ["гнойный насморк","отит","синусит","sinusitis","otitis"] },
+  { name: "Кремген", nameEn: "Cremgen", qty: 1, desc: "Гентамицин + бетаметазон — мазь при воспалении кожи с инфекцией.", tags: ["сыпь","экзема","инфекция кожи","skin rash","eczema","skin infection"] },
+  { name: "Бепантен", nameEn: "Bepanthen", qty: 1, desc: "Декспантенол — заживляет кожу, при ожогах и трещинах.", tags: ["рана","ожог","сухая кожа","опрелости","wound healing","burn","diaper rash"] },
+  { name: "DayQuil / NyQuil", nameEn: "DayQuil NyQuil", qty: 1, desc: "Комбинированное средство от простуды (день/ночь).", tags: ["простуда","грипп","заложенность","cold","flu","congestion"] },
+  { name: "Зиннат", nameEn: "Zinnat", qty: 1, desc: "Цефуроксим — антибиотик (то же, что и Зинат).", tags: ["антибиотик","ангина","бронхит","отит","antibiotic","sore throat"] },
+  { name: "Нурофен сироп", nameEn: "Nurofen syrup", qty: 1, desc: "Ибупрофен — жаропонижающее и обезболивающее (для детей/взрослых).", tags: ["температура","жар","боль","детям","fever","pain","ibuprofen"] },
+  { name: "Активированный уголь", nameEn: "Activated charcoal", qty: 1, desc: "Сорбент — при отравлениях, вздутии.", tags: ["отравление","диарея","вздутие","poisoning","diarrhea","bloating"] },
+  { name: "Нормоменс", nameEn: "Normomens", qty: 1, desc: "Поддержка при нарушениях менструального цикла.", tags: ["менструация","цикл","ПМС","menstrual","period","PMS"] },
+  { name: "Липофарм", nameEn: "Lipofarm", qty: 2, desc: "Добавка для контроля холестерина/липидов.", tags: ["холестерин","липиды","cholesterol"] },
+  { name: "Vapo Rub", nameEn: "Vicks VapoRub", qty: 2, desc: "Мазь с ментолом/эвкалиптом, при простуде и заложенности.", tags: ["простуда","заложенность","кашель","cold","congestion","cough","menthol"] },
+  { name: "Crema de manos", nameEn: "Hand cream", qty: 1, desc: "Крем для рук.", tags: ["сухая кожа","руки","dry hands","hand cream","moisturizer"] },
+  { name: "Реалтрис", nameEn: "Realtris", qty: 1, desc: "Левоцетиризин — антигистаминное от аллергии.", tags: ["аллергия","сенная лихорадка","allergy","hay fever","antihistamine"] },
+  { name: "Аквамарис", nameEn: "Aqua Maris", qty: 2, desc: "Морская вода — промывает нос при насморке и сухости.", tags: ["насморк","заложенность","сухой нос","nasal spray","saline","congestion"] },
+  { name: "Лазолван Рино", nameEn: "Lazolvan Rino", qty: 1, desc: "Спрей-деконгестант от заложенности носа.", tags: ["заложенность носа","насморк","nasal congestion","decongestant"] },
+  { name: "Отипакс", nameEn: "Otipax", qty: 1, desc: "Ушные капли при отите (боль в ухе).", tags: ["боль в ухе","отит","ear pain","otitis"] },
+  { name: "Валерьянка", nameEn: "Valerian", qty: 1, desc: "Успокоительное, помогает уснуть.", tags: ["стресс","бессонница","нервы","valerian","sleep","anxiety","calm"] },
+  { name: "Гленцет Едванс", nameEn: "Glenset Advance", qty: 1, desc: "Левоцетиризин + монтелукаст — при сильной аллергии и астме.", tags: ["аллергия","астма","сенная лихорадка","allergy","asthma","hay fever"] },
+  { name: "Синекод", nameEn: "Sinecod", qty: 1, desc: "Бутамират — подавляет сухой кашель.", tags: ["сухой кашель","dry cough","cough suppressant"] },
+  { name: "Сульфацил натрия", nameEn: "Sulfacyl sodium", qty: 1, desc: "Глазные капли при бактериальных инфекциях глаз.", tags: ["конъюнктивит","инфекция глаз","ячмень","eye infection","conjunctivitis","pink eye"] },
+  { name: "Церукал", nameEn: "Cerucal", qty: 1, desc: "Метоклопрамид — от тошноты и рвоты.", tags: ["тошнота","рвота","nausea","vomiting","anti-emetic"] },
+  { name: "Магний", nameEn: "Magnesium", qty: 1, desc: "Магний — при судорогах, нервозности, спазмах.", tags: ["судороги","магний","нервы","magnesium","cramps","leg cramps"] },
+  { name: "Zovirax", nameEn: "Zovirax", qty: 1, desc: "Ацикловир — крем от герпеса (простуда на губах).", tags: ["герпес","простуда на губах","cold sore","herpes","acyclovir"] },
+  { name: "Ритримин", nameEn: "Ritrimin", qty: 99, desc: "Запас лекарства (по назначению).", tags: ["по рецепту"] },
+  { name: "Фильтрум-СТИ", nameEn: "Filtrum-STI", dose: "400мг", qty: 1, desc: "Сорбент при отравлениях, диарее, аллергии.", tags: ["отравление","диарея","аллергия","poisoning","diarrhea","detox"] },
+  { name: "Metaviva", nameEn: "Metaviva", qty: 1, desc: "Витаминно-минеральный комплекс.", tags: ["витамины","добавка","vitamins","supplement"] },
+  { name: "Зоостерин Ультра", nameEn: "Zoosterin Ultra", qty: 1, desc: "Сорбент-детокс, при отравлениях и аллергии.", tags: ["отравление","детокс","аллергия","poisoning","detox"] },
+  { name: "Аугментин", nameEn: "Augmentin", dose: "875мг", qty: 1, desc: "Амоксициллин + клавуланат — антибиотик широкого спектра.", tags: ["антибиотик","ангина","синусит","инфекция","antibiotic","sinusitis","sore throat"] },
+  { name: "Sudafed", nameEn: "Sudafed", qty: 1, desc: "Псевдоэфедрин — деконгестант, снимает заложенность носа.", tags: ["заложенность носа","простуда","nasal congestion","decongestant","cold"] },
+  { name: "Цитрамол", nameEn: "Citramol", qty: 1, desc: "Парацетамол + кофеин — от головной боли.", tags: ["головная боль","мигрень","headache","migraine"] },
+  { name: "Ергоферон", nameEn: "Ergoferon", qty: 1, desc: "Противовирусное при ОРВИ и гриппе.", tags: ["простуда","грипп","ОРВИ","cold","flu","viral infection"] },
+  { name: "Пентальгин", nameEn: "Pentalgin", qty: 1, desc: "Комбинированное обезболивающее.", tags: ["боль","головная боль","зубная боль","pain","headache","toothache"] },
+  { name: "Но-шпа", nameEn: "No-Spa", qty: 2, desc: "Дротаверин — спазмолитик, при болях в животе и месячных.", tags: ["спазм","живот болит","месячные","cramp","abdominal pain","period pain"] },
+  { name: "Найз", nameEn: "Nise", qty: 1, desc: "Нимесулид — обезболивающее и противовоспалительное.", tags: ["боль","воспаление","зубная боль","pain","inflammation","toothache"] },
+  { name: "Ибупрофен", nameEn: "Ibuprofen", qty: 1, desc: "Жаропонижающее и обезболивающее.", tags: ["температура","боль","воспаление","fever","pain","inflammation"] },
+  { name: "Тамифлю", nameEn: "Tamiflu", qty: 1, desc: "Осельтамивир — противовирусное при гриппе.", tags: ["грипп","flu","influenza","antiviral"] },
+  { name: "Амбробене", nameEn: "Ambrobene", qty: 1, desc: "Амброксол — отхаркивающее.", tags: ["кашель","мокрота","cough","phlegm"] },
+  { name: "Амброксол", nameEn: "Ambroxol", qty: 1, desc: "Отхаркивающее при влажном кашле.", tags: ["кашель","мокрота","cough","phlegm"] },
+  { name: "Спазмалгол", nameEn: "Spazmalgol", qty: 1, desc: "Спазмолитик-анальгетик.", tags: ["спазм","боль","cramp","pain"] },
+  { name: "ОКИ", nameEn: "OKI", qty: 1, desc: "Кетопрофен — полоскание при боли в горле.", tags: ["боль в горле","ангина","sore throat","throat pain"] },
+  { name: "Cambogestic Pain Relief", nameEn: "Cambogestic", qty: 1, desc: "Обезболивающее.", tags: ["боль","pain"] },
+  { name: "Хофитол", nameEn: "Hofitol", qty: 1, desc: "Экстракт артишока — для печени и пищеварения.", tags: ["печень","пищеварение","тошнота","liver","digestion"] },
+  { name: "Азитромицин Вертекс", nameEn: "Azithromycin Vertex", qty: 1, desc: "Азитромицин — антибиотик.", tags: ["антибиотик","ангина","antibiotic"] },
+  { name: "Бронхо-мунал", nameEn: "Broncho-Munal", qty: 1, desc: "Иммуностимулятор для профилактики ЛОР-инфекций.", tags: ["иммунитет","профилактика","immune booster"] },
+  { name: "Цетрин", nameEn: "Cetrin", qty: 1, desc: "Цетиризин — антигистаминное.", tags: ["аллергия","зуд","allergy","antihistamine"] },
+  { name: "Энтерофурил", nameEn: "Enterofuril", qty: 1, desc: "Нифуроксазид — при кишечных инфекциях и диарее.", tags: ["диарея","понос","кишечная инфекция","diarrhea","gastroenteritis"] },
+  { name: "Пульмикорт", nameEn: "Pulmicort", qty: 1, desc: "Будесонид — ингаляции при бронхите и астме.", tags: ["астма","бронхит","ларингит","свистящее дыхание","asthma","wheezing","croup"] },
+  { name: "Hexanova", nameEn: "Hexanova", qty: 1, desc: "Антисептик/добавка.", tags: ["антисептик","antiseptic"] },
+  { name: "Смекта", nameEn: "Smecta", qty: 1, desc: "Сорбент при диарее, изжоге.", tags: ["диарея","изжога","понос","diarrhea","heartburn"] },
+  { name: "Hayfever Allergy Relief", nameEn: "Hayfever Allergy Relief", qty: 1, desc: "От сезонной аллергии.", tags: ["аллергия","сенная лихорадка","hay fever","seasonal allergy"] },
+  { name: "Кеторолак", nameEn: "Ketorolac", qty: 1, desc: "Сильное обезболивающее (зубная, послеоперационная боль).", tags: ["сильная боль","зубная боль","severe pain","toothache"] },
+];
+
+/* ============================================================
+   External medicine database for "Add" autocomplete
+   (popular RU/EN meds not necessarily in user's inventory)
+   ============================================================ */
+const MEDICINE_DB = [
+  "Парацетамол","Аспирин","Анальгин","Цитрамон","Терафлю","Колдрекс","Фервекс","Антигриппин",
+  "Стрепсилс","Лизобакт","Граммидин","Тантум Верде","Гексорал","Ингалипт","Фарингосепт","Септолете",
+  "Мирамистин","Хлоргексидин","Йод","Зеленка","Перекись водорода","Левомеколь","Солкосерил","Пантенол",
+  "Регидрон","Линекс","Бифидумбактерин","Хилак Форте","Энтерол","Эспумизан","Мезим","Креон","Панкреатин",
+  "Фосфалюгель","Ренни","Алмагель","Маалокс","Гавискон","Омепразол","Пантопразол","Ранитидин","Де-Нол",
+  "Эналаприл","Конкор","Лизиноприл","Амлодипин","Бисопролол","Каптоприл","Лозартан","Валсартан",
+  "Тромбо АСС","Кардиомагнил","Клопидогрел","Варфарин","Аторвастатин","Розувастатин",
+  "Лоратадин","Супрастин","Тавегил","Эриус","Кларитин","Фенистил","Кестин","Кларитин",
+  "Виферон","Кагоцел","Арбидол","Анаферон","Циклоферон","Гриппферон","Деринат","Изопринозин","Имудон","Тонзилгон",
+  "Геделикс","Бромгексин","Стоптуссин","Коделак","Ренгалин","Линкас","Аскорил","Эреспал","Гербион","Туссамаг",
+  "Долфин","Аквалор","Снуп","Тизин","Нафтизин","Виброцил","Изофра","Авамис","Тафен Назаль",
+  "Преднизолон","Гидрокортизон","Дексаметазон","Метилпреднизолон",
+  "Депантенол","Цинковая мазь","Серная мазь","Метрогил","Эритромицин","Тетрациклин",
+  "Цефтриаксон","Доксициклин","Левофлоксацин","Моксифлоксацин","Норфлоксацин","Амоксициллин","Флемоксин",
+  "Метронидазол","Тинидазол","Орнидазол","Альбендазол","Мебендазол","Пирантел","Декарис","Вермокс",
+  "Нистатин","Клотримазол","Тербинафин","Дифлюкан","Пимафуцин",
+  "Гексикон","Бетадин","Тержинан","Полижинакс","Клион-Д","Эпиген","Гинофорт",
+  "Дюфастон","Утрожестан","Ярина","Жанин","Джес","Регулон","Новинет","Линдинет","Силуэт","Постинор","Эскапел",
+  "Кардиомагнил","Курантил","Детралекс","Флебодиа","Венарус","Троксевазин","Гепариновая мазь",
+  "Аевит","Аскорбиновая кислота","Витамин D","Витамин C","Магне B6","Комплевит","Витрум","Супрадин","Алфавит",
+  "Омега-3","Кальций D3 Никомед","Гематоген",
+  "Глицин","Афобазол","Ново-Пассит","Персен","Феназепам","Тенотен","Мелатонин","Донормил",
+  "Парацетамол детский","Эффералган","Панадол","Нурофен",
+  "Drotaverine","Mucinex","Robitussin","Benadryl","Claritin","Allegra","Zyrtec","Tylenol","Advil","Aleve",
+  "Pepto-Bismol","Tums","Imodium","Dramamine","Mylanta","Excedrin","Theraflu","Mucinex","Sudafed PE",
+  "Pseudoephedrine","Loratadine","Cetirizine","Diphenhydramine","Famotidine","Ranitidine","Omeprazole",
+  "Acetaminophen","Ibuprofen","Naproxen","Aspirin","Amoxicillin","Azithromycin","Doxycycline","Ciprofloxacin",
+  "Metronidazole","Fluconazole","Acyclovir","Valacyclovir","Oseltamivir","Tamiflu",
+  "Hydrocortisone","Neosporin","Polysporin","Bacitracin","Calamine","Aquaphor","Cetaphil","Eucerin",
+  "Aspirin","Plavix","Lipitor","Crestor","Lisinopril","Metoprolol","Amlodipine","Losartan",
+  "Levothyroxine","Metformin","Insulin","Albuterol","Ventolin","Symbicort","Advair","Spiriva",
+  "Visine","Murine","Refresh","Systane","Lubricant eye drops",
+];
+
+/* ============================================================
+   State / Storage
+   ============================================================ */
+const STORAGE_KEY = "aptechka.inventory.v1";
+let inventory = loadInventory();
+
+function loadInventory() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) return JSON.parse(stored);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(INITIAL_INVENTORY));
+}
+function saveInventory() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory)); } catch (e) {}
+}
+
+/* ============================================================
+   Fuzzy matching — typo tolerant, EN/RU friendly
+   ============================================================ */
+function normalize(str) {
+  return (str || "")
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({length: a.length+1}, () => new Array(b.length+1).fill(0));
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i-1] === b[j-1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i-1][j] + 1,
+        dp[i][j-1] + 1,
+        dp[i-1][j-1] + cost
+      );
+      if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) {
+        dp[i][j] = Math.min(dp[i][j], dp[i-2][j-2] + 1);
+      }
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function fuzzyScore(query, target) {
+  const q = normalize(query);
+  const t = normalize(target);
+  if (!q) return 0;
+  if (!t) return -Infinity;
+  if (t.startsWith(q)) return 100 - (t.length - q.length) * 0.05;
+  if (t.includes(q)) return 80 - (t.length - q.length) * 0.05;
+  // word-level start match
+  const tWords = t.split(" ");
+  for (const w of tWords) {
+    if (w.startsWith(q)) return 75 - (w.length - q.length) * 0.05;
+  }
+  // levenshtein on whole or first word
+  const dist = Math.min(levenshtein(q, t), levenshtein(q, tWords[0] || ""));
+  const tol = Math.max(1, Math.floor(q.length / 3));
+  if (dist <= tol) return 60 - dist * 5;
+  // partial fuzzy: try substring fuzzy match
+  for (let i = 0; i + q.length <= t.length + tol; i++) {
+    const window = t.slice(i, i + q.length);
+    const d = levenshtein(q, window);
+    if (d <= tol) return 50 - d * 5 - i * 0.1;
+  }
+  return -Infinity;
+}
+
+function searchItems(query, items) {
+  const q = normalize(query);
+  if (!q) return [];
+  const results = [];
+  for (const item of items) {
+    const candidates = [item.name, item.nameEn].filter(Boolean);
+    let best = -Infinity;
+    for (const c of candidates) {
+      const s = fuzzyScore(query, c);
+      if (s > best) best = s;
+    }
+    if (best > -Infinity) results.push({ item, score: best });
+  }
+  results.sort((a, b) => b.score - a.score);
+  return results.slice(0, 8).map(r => r.item);
+}
+
+/* ============================================================
+   Symptom matcher ("AI")
+   ============================================================ */
+function symptomMatch(text) {
+  const q = normalize(text);
+  if (!q || q.length < 3) return [];
+  const words = q.split(" ").filter(w => w.length >= 3);
+  if (!words.length) return [];
+  const scored = [];
+  for (const item of inventory) {
+    if (item.qty <= 0) continue;
+    let score = 0;
+    const tags = (item.tags || []).map(normalize);
+    const desc = normalize(item.desc || "");
+    for (const w of words) {
+      for (const tag of tags) {
+        if (tag === w) score += 10;
+        else if (tag.includes(w)) score += 6;
+        else if (w.length >= 4 && levenshtein(w, tag.split(" ")[0]) <= 1) score += 4;
+      }
+      if (desc.includes(w)) score += 2;
+    }
+    if (score > 0) scored.push({ item, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, 3).map(s => s.item);
+}
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+function totalCount() {
+  return inventory.reduce((sum, it) => sum + (it.qty > 0 ? 1 : 0), 0);
+}
+
+function renderInventory() {
+  const list = document.getElementById("inventoryList");
+  const visible = inventory.filter(it => it.qty > 0)
+    .sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  if (!visible.length) {
+    list.innerHTML = '<div class="empty">Аптечка пуста</div>';
+  } else {
+    list.innerHTML = visible.map(it => {
+      const qtyLabel = it.qty >= 50 ? "много" : `×${it.qty}`;
+      const dose = it.dose ? `<span class="dose">${escapeHtml(it.dose)}</span>` : "";
+      return `<div class="inv-row"><div class="name">${escapeHtml(it.name)}${dose}</div><div class="qty-badge ${it.qty >= 50 ? 'many' : ''}">${qtyLabel}</div></div>`;
+    }).join("");
+  }
+  document.getElementById("invCount").textContent = `${totalCount()} позиций`;
+}
+
+function renderSearchResults(query) {
+  const box = document.getElementById("searchResults");
+  if (!query.trim()) { box.innerHTML = ""; return; }
+  const results = searchItems(query, inventory);
+  if (!results.length) {
+    box.innerHTML = '<div class="result-card unavailable"><div class="meta"><div class="name">Не найдено в аптечке</div><div class="desc">Попробуйте другое название.</div></div></div>';
+    return;
+  }
+  box.innerHTML = results.map(it => {
+    const available = it.qty > 0;
+    const cls = available ? "available" : "unavailable";
+    const qtyText = available ? (it.qty >= 50 ? "много" : `×${it.qty}`) : "нет";
+    const qtyCls = !available ? "zero" : (it.qty >= 50 ? "many" : "");
+    const dose = it.dose ? ` <span style="color:var(--text-soft);font-weight:400">${escapeHtml(it.dose)}</span>` : "";
+    return `<div class="result-card ${cls}"><div class="meta"><div class="name">${escapeHtml(it.name)}${dose}</div><div class="desc">${escapeHtml(it.desc || "")}</div></div><div class="qty-badge ${qtyCls}">${qtyText}</div></div>`;
+  }).join("");
+}
+
+function renderAI(text) {
+  const card = document.getElementById("aiCard");
+  const content = document.getElementById("aiContent");
+  if (!text.trim() || text.trim().length < 3) { card.style.display = "none"; return; }
+  const recs = symptomMatch(text);
+  card.style.display = "block";
+  if (!recs.length) {
+    content.innerHTML = '<div class="ai-empty">Ничего подходящего в аптечке. Попробуйте описать симптомы по-другому или обратитесь к врачу.</div>';
+    return;
+  }
+  content.innerHTML = recs.map(it => {
+    const dose = it.dose ? ` ${escapeHtml(it.dose)}` : "";
+    return `<div class="ai-rec">→ <strong>${escapeHtml(it.name)}${dose}</strong> — ${escapeHtml(it.desc || "")}</div>`;
+  }).join("");
+}
+
+function escapeHtml(s) {
+  return (s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+/* ============================================================
+   Search field wiring
+   ============================================================ */
+function wireField(fieldId, inputId, onInput) {
+  const field = document.getElementById(fieldId);
+  const input = document.getElementById(inputId);
+  const clear = field.querySelector(".clear");
+  input.addEventListener("input", () => {
+    field.classList.toggle("has-value", !!input.value);
+    onInput(input.value);
+  });
+  clear.addEventListener("click", () => {
+    input.value = "";
+    field.classList.remove("has-value");
+    onInput("");
+    input.focus();
+  });
+}
+
+wireField("searchField", "searchInput", renderSearchResults);
+wireField("aiField", "aiInput", renderAI);
+
+/* ============================================================
+   Add / Remove sheets
+   ============================================================ */
+const backdrop = document.getElementById("sheetBackdrop");
+const addSheet = document.getElementById("addSheet");
+const removeSheet = document.getElementById("removeSheet");
+
+function openSheet(sheet) {
+  backdrop.classList.add("open");
+  sheet.classList.add("open");
+}
+function closeSheets() {
+  backdrop.classList.remove("open");
+  addSheet.classList.remove("open");
+  removeSheet.classList.remove("open");
+  resetAddSheet();
+  resetRemoveSheet();
+}
+backdrop.addEventListener("click", closeSheets);
+
+document.getElementById("btnAdd").addEventListener("click", () => openSheet(addSheet));
+document.getElementById("btnRemove").addEventListener("click", () => openSheet(removeSheet));
+
+/* --- ADD --- */
+let addSelectedName = null;
+let addQty = 1;
+
+function findInventoryItem(name) {
+  const n = normalize(name);
+  return inventory.find(it => normalize(it.name) === n || normalize(it.nameEn || "") === n);
+}
+
+function buildAddSuggestions(q) {
+  const box = document.getElementById("addSuggestions");
+  const query = q.trim();
+  if (!query) { box.innerHTML = ""; return; }
+  const invMatches = searchItems(query, inventory).map(it => ({ name: it.name, inInventory: true, item: it }));
+  const dbMatches = searchItems(query, MEDICINE_DB.map(n => ({ name: n, nameEn: n })))
+    .filter(it => !invMatches.find(m => normalize(m.name) === normalize(it.name)))
+    .map(it => ({ name: it.name, inInventory: false }));
+  const exactInInv = invMatches.find(m => normalize(m.name) === normalize(query));
+  const exactInDb = MEDICINE_DB.find(n => normalize(n) === normalize(query));
+  const allowFreetext = !exactInInv && !exactInDb && query.length >= 2;
+  const items = [...invMatches.slice(0, 5), ...dbMatches.slice(0, 5)];
+  if (allowFreetext) items.unshift({ name: query, inInventory: false, freetext: true });
+  if (!items.length) {
+    box.innerHTML = '<div class="sug-empty">Ничего не найдено</div>';
+    return;
+  }
+  box.innerHTML = items.map((it, idx) => {
+    const tag = it.inInventory ? `<span class="tag">в аптечке ×${it.item.qty}</span>` : (it.freetext ? `<span class="tag new">добавить как есть</span>` : `<span class="tag new">новое</span>`);
+    return `<div class="sug-row" data-name="${escapeHtml(it.name)}" data-inv="${it.inInventory ? '1' : '0'}"><div class="name">${escapeHtml(it.name)}</div>${tag}</div>`;
+  }).join("");
+  box.querySelectorAll(".sug-row").forEach(row => {
+    row.addEventListener("click", () => {
+      addSelectedName = row.getAttribute("data-name");
+      document.getElementById("addInput").value = addSelectedName;
+      document.getElementById("addField").classList.add("has-value");
+      box.innerHTML = "";
+      showAddQty();
+    });
+  });
+}
+
+function showAddQty() {
+  addQty = 1;
+  document.getElementById("addQty").textContent = addQty;
+  document.getElementById("addQtySection").style.display = "block";
+}
+function resetAddSheet() {
+  addSelectedName = null;
+  addQty = 1;
+  const input = document.getElementById("addInput");
+  input.value = "";
+  document.getElementById("addField").classList.remove("has-value");
+  document.getElementById("addSuggestions").innerHTML = "";
+  document.getElementById("addQtySection").style.display = "none";
+  document.getElementById("addQty").textContent = "1";
+}
+
+document.getElementById("addMinus").addEventListener("click", () => {
+  if (addQty > 1) { addQty--; document.getElementById("addQty").textContent = addQty; }
+});
+document.getElementById("addPlus").addEventListener("click", () => {
+  if (addQty < 99) { addQty++; document.getElementById("addQty").textContent = addQty; }
+});
+
+document.getElementById("addConfirm").addEventListener("click", () => {
+  if (!addSelectedName) return;
+  const existing = findInventoryItem(addSelectedName);
+  if (existing) {
+    existing.qty += addQty;
+  } else {
+    inventory.push({ name: addSelectedName, qty: addQty, desc: "Добавлено вручную.", tags: [] });
+  }
+  saveInventory();
+  renderInventory();
+  closeSheets();
+});
+
+wireField("addField", "addInput", (v) => {
+  if (!v) {
+    document.getElementById("addQtySection").style.display = "none";
+    addSelectedName = null;
+  }
+  buildAddSuggestions(v);
+});
+
+/* --- REMOVE --- */
+let removeSelectedName = null;
+let removeQty = 1;
+let removeMax = 1;
+
+function buildRemoveSuggestions(q) {
+  const box = document.getElementById("removeSuggestions");
+  const query = q.trim();
+  if (!query) { box.innerHTML = ""; return; }
+  const matches = searchItems(query, inventory).filter(it => it.qty > 0);
+  if (!matches.length) {
+    box.innerHTML = '<div class="sug-empty">Нет в аптечке</div>';
+    return;
+  }
+  box.innerHTML = matches.map(it => {
+    return `<div class="sug-row" data-name="${escapeHtml(it.name)}"><div class="name">${escapeHtml(it.name)}</div><span class="tag">×${it.qty}</span></div>`;
+  }).join("");
+  box.querySelectorAll(".sug-row").forEach(row => {
+    row.addEventListener("click", () => {
+      removeSelectedName = row.getAttribute("data-name");
+      const item = findInventoryItem(removeSelectedName);
+      removeMax = item ? item.qty : 1;
+      document.getElementById("removeInput").value = removeSelectedName;
+      document.getElementById("removeField").classList.add("has-value");
+      box.innerHTML = "";
+      showRemoveQty();
+    });
+  });
+}
+
+function showRemoveQty() {
+  removeQty = 1;
+  document.getElementById("removeQty").textContent = removeQty;
+  document.getElementById("removeQtySection").style.display = "block";
+}
+function resetRemoveSheet() {
+  removeSelectedName = null;
+  removeQty = 1;
+  removeMax = 1;
+  document.getElementById("removeInput").value = "";
+  document.getElementById("removeField").classList.remove("has-value");
+  document.getElementById("removeSuggestions").innerHTML = "";
+  document.getElementById("removeQtySection").style.display = "none";
+  document.getElementById("removeQty").textContent = "1";
+}
+
+document.getElementById("removeMinus").addEventListener("click", () => {
+  if (removeQty > 1) { removeQty--; document.getElementById("removeQty").textContent = removeQty; }
+});
+document.getElementById("removePlus").addEventListener("click", () => {
+  if (removeQty < removeMax) { removeQty++; document.getElementById("removeQty").textContent = removeQty; }
+});
+
+document.getElementById("removeConfirm").addEventListener("click", () => {
+  if (!removeSelectedName) return;
+  const item = findInventoryItem(removeSelectedName);
+  if (!item) { closeSheets(); return; }
+  item.qty = Math.max(0, item.qty - removeQty);
+  if (item.qty === 0) {
+    inventory = inventory.filter(it => it !== item);
+  }
+  saveInventory();
+  renderInventory();
+  closeSheets();
+});
+
+wireField("removeField", "removeInput", (v) => {
+  if (!v) {
+    document.getElementById("removeQtySection").style.display = "none";
+    removeSelectedName = null;
+  }
+  buildRemoveSuggestions(v);
+});
+
+/* ============================================================
+   Init
+   ============================================================ */
+renderInventory();
+
+</script>
+</body>
+</html>
