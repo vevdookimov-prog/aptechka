@@ -414,9 +414,71 @@
     padding: 32px 16px;
     font-size: 14px;
   }
+
+  .gear {
+    position: absolute;
+    top: calc(var(--safe-top) + 12px);
+    right: 16px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bg-soft);
+    color: var(--text-soft);
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+  .ready-dot {
+    position: fixed;
+    top: 6px; right: 6px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text-faint);
+    z-index: 200;
+    pointer-events: none;
+  }
+  .ready-dot.on { background: var(--success); }
+  .ready-dot.err { background: var(--danger); }
+
+  .ai-loading {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid var(--text-faint);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .toast {
+    position: fixed;
+    bottom: calc(var(--safe-bot) + 80px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 14px;
+    z-index: 150;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show { opacity: 0.92; }
 </style>
 </head>
 <body>
+
+<div class="ready-dot" id="readyDot" title="Script status"></div>
+<button class="gear" id="btnSettings" type="button" aria-label="Settings">⚙</button>
 
 <h1>Аптечка</h1>
 <p class="subtitle">Поиск, советы и учёт лекарств</p>
@@ -448,6 +510,30 @@
   <div class="actions-inner">
     <button class="btn btn-add" id="btnAdd">+ Добавить</button>
     <button class="btn btn-remove" id="btnRemove">− Убрать</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SETTINGS modal -->
+<div class="modal" id="settingsModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="grabber"></div>
+      <h3>Настройки</h3>
+      <p style="color:var(--text-soft); font-size:14px; margin:0 0 12px;">Введите Anthropic API ключ, чтобы AI автоматически добавлял ключевые слова и категории к новым лекарствам.</p>
+      <div class="field" id="apiKeyField">
+        <input id="apiKeyInput" type="password" placeholder="sk-ant-api03-…" autocomplete="off" spellcheck="false" />
+      </div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="confirm" id="saveKey" type="button" style="margin-top:0">Сохранить</button>
+        <button class="confirm danger" id="clearKey" type="button" style="margin-top:0; flex: 0 0 110px;">Удалить</button>
+      </div>
+      <p id="apiKeyStatus" style="margin-top:12px; font-size:13px; color:var(--text-soft);"></p>
+      <hr style="border:none; border-top:1px solid var(--line); margin: 18px 0;" />
+      <button class="confirm" id="resetInventory" type="button" style="background:var(--bg-soft); color:var(--danger); border: 1px solid var(--line); margin-top:0;">Сбросить аптечку к исходной</button>
+    </div>
   </div>
 </div>
 
@@ -505,6 +591,162 @@
 
 <script>
 "use strict";
+
+/* ============================================================
+   BOOTSTRAP — wires critical UI immediately, before any heavy code
+   ============================================================ */
+(function bootstrap() {
+  const readyDot = document.getElementById("readyDot");
+  function setReady(state, msg) {
+    if (!readyDot) return;
+    readyDot.className = "ready-dot " + state;
+    if (msg) readyDot.title = msg;
+  }
+  window.__setReady = setReady;
+
+  function showToast(msg, ms) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove("show"), ms || 2200);
+  }
+  window.__toast = showToast;
+
+  function openModal(id) {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.add("show");
+    m.setAttribute("aria-hidden", "false");
+  }
+  function closeModal(id) {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.remove("show");
+    m.setAttribute("aria-hidden", "true");
+  }
+  function closeAllModals() {
+    closeModal("addModal");
+    closeModal("removeModal");
+    closeModal("settingsModal");
+    if (typeof window.__resetSheets === "function") {
+      try { window.__resetSheets(); } catch (e) {}
+    }
+  }
+  window.__openModal = openModal;
+  window.__closeModal = closeModal;
+  window.__closeAllModals = closeAllModals;
+
+  function on(id, ev, fn) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(ev, fn);
+  }
+
+  on("btnAdd", "click", () => {
+    openModal("addModal");
+    setTimeout(() => {
+      const i = document.getElementById("addInput");
+      if (i) i.focus();
+    }, 80);
+  });
+  on("btnRemove", "click", () => {
+    openModal("removeModal");
+    setTimeout(() => {
+      const i = document.getElementById("removeInput");
+      if (i) i.focus();
+    }, 80);
+  });
+  on("btnSettings", "click", () => openModal("settingsModal"));
+
+  document.querySelectorAll('[data-close="1"]').forEach(el => {
+    el.addEventListener("click", closeAllModals);
+  });
+
+  window.addEventListener("error", function(ev) {
+    setReady("err", "JS error: " + (ev.message || "unknown"));
+    showToast("Ошибка: " + (ev.message || "unknown"), 4000);
+  });
+
+  setReady("on", "Bootstrap OK");
+})();
+
+/* ============================================================
+   API KEY storage + Anthropic call for keyword generation
+   ============================================================ */
+const API_KEY_STORAGE = "aptechka.anthropic_key";
+function getApiKey() {
+  try { return localStorage.getItem(API_KEY_STORAGE) || ""; } catch (e) { return ""; }
+}
+function setApiKey(k) {
+  try {
+    if (k) localStorage.setItem(API_KEY_STORAGE, k);
+    else localStorage.removeItem(API_KEY_STORAGE);
+  } catch (e) {}
+}
+
+/** Calls Anthropic to generate keywords/categories for a medicine name.
+ *  Returns { desc, cats, tags } or null on failure. */
+async function aiGenerateKeywords(medicineName, allowedCats) {
+  const key = getApiKey();
+  if (!key) return null;
+  const sysPrompt = "You are a pharmacology helper for a personal medicine cabinet app. Given a medicine name, output a strict JSON object describing what it treats. Be accurate; if you do not recognize the drug, set 'desc' to an empty string and return empty cats/tags.";
+  const userPrompt = "Medicine name: \"" + medicineName + "\"\n\n" +
+    "Output JSON with this exact shape (no markdown, no commentary):\n" +
+    "{\n" +
+    "  \"desc\": \"<one short Russian sentence describing what the medicine is and treats>\",\n" +
+    "  \"cats\": [<zero or more category keys from this allowed list>],\n" +
+    "  \"tags\": [<keywords/symptoms/body parts/aliases in BOTH Russian and English; include the active ingredient name; 5 to 15 items>]\n" +
+    "}\n\n" +
+    "Allowed cats: " + JSON.stringify(allowedCats) + "\n\n" +
+    "Example for 'Парацетамол':\n" +
+    "{\"desc\":\"Парацетамол — жаропонижающее и обезболивающее.\",\"cats\":[\"fever\",\"pain_general\",\"head\",\"pediatric\"],\"tags\":[\"парацетамол\",\"paracetamol\",\"acetaminophen\",\"температура\",\"fever\",\"головная боль\",\"headache\",\"боль\",\"pain\"]}";
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-haiku-4-5-20251001",
+        max_tokens: 600,
+        system: sysPrompt,
+        messages: [{ role: "user", content: userPrompt }]
+      })
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      console.error("Anthropic error:", res.status, errText);
+      window.__toast && window.__toast("AI ошибка: " + res.status, 3500);
+      return null;
+    }
+    const data = await res.json();
+    const text = (data.content && data.content[0] && data.content[0].text) || "";
+    // Extract JSON
+    let json = null;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      const m = text.match(/\{[\s\S]*\}/);
+      if (m) {
+        try { json = JSON.parse(m[0]); } catch (_) {}
+      }
+    }
+    if (!json) return null;
+    return {
+      desc: typeof json.desc === "string" ? json.desc : "",
+      cats: Array.isArray(json.cats) ? json.cats.filter(c => allowedCats.includes(c)) : [],
+      tags: Array.isArray(json.tags) ? json.tags.filter(t => typeof t === "string") : []
+    };
+  } catch (e) {
+    console.error("AI call failed:", e);
+    window.__toast && window.__toast("AI недоступен", 2500);
+    return null;
+  }
+}
 
 /* ============================================================
    CATEGORY → SYNONYM dictionary (RU + EN)
@@ -1443,32 +1685,65 @@ document.getElementById("addPlus").addEventListener("click", () => {
   if (addQty < 99) { addQty++; document.getElementById("addQty").textContent = addQty; }
 });
 
-document.getElementById("addConfirm").addEventListener("click", () => {
+document.getElementById("addConfirm").addEventListener("click", async () => {
   if (!addSelected) return;
+  const btn = document.getElementById("addConfirm");
+  let newItem = null;
   if (addSelected.fromInventory) {
     addSelected.item.qty += addQty;
   } else if (addSelected.fromDB) {
     const db = addSelected.dbItem;
-    inventory.push({
+    newItem = {
       name: db.name,
       nameEn: db.nameEn,
       qty: addQty,
       desc: db.desc || "Добавлено вручную.",
       cats: db.cats ? db.cats.slice() : [],
       tags: db.tags ? db.tags.slice() : []
-    });
+    };
+    inventory.push(newItem);
   } else {
-    inventory.push({
+    newItem = {
       name: addSelected.name,
       qty: addQty,
       desc: "Добавлено вручную.",
       cats: [],
       tags: []
-    });
+    };
+    inventory.push(newItem);
   }
   saveInventory();
   renderInventory();
-  closeAllModals();
+
+  // If we have an AI key and this is a NEW medicine (not just incrementing
+  // an existing inventory item), enrich with AI-generated keywords.
+  const hasKey = !!getApiKey();
+  const needsEnrichment = newItem && (!newItem.cats || newItem.cats.length === 0 || !addSelected.fromDB);
+  if (hasKey && newItem && needsEnrichment) {
+    closeAllModals();
+    window.__toast && window.__toast("AI генерирует ключевые слова…", 3000);
+    const allowed = Object.keys(CATEGORY_TERMS);
+    const ai = await aiGenerateKeywords(newItem.name, allowed);
+    if (ai) {
+      if (ai.desc && (!newItem.desc || newItem.desc === "Добавлено вручную.")) newItem.desc = ai.desc;
+      if (ai.cats && ai.cats.length) {
+        const set = new Set([...(newItem.cats || []), ...ai.cats]);
+        newItem.cats = [...set];
+      }
+      if (ai.tags && ai.tags.length) {
+        const set = new Set([...(newItem.tags || []), ...ai.tags]);
+        newItem.tags = [...set];
+      }
+      saveInventory();
+      renderInventory();
+      window.__toast && window.__toast("✓ Добавлено + " + (ai.tags ? ai.tags.length : 0) + " ключевых слов", 2500);
+    } else {
+      window.__toast && window.__toast("Добавлено (без AI-ключей)", 2000);
+    }
+  } else {
+    closeAllModals();
+    window.__toast && window.__toast("✓ Добавлено", 1500);
+  }
 });
 
 wireField("addField", "addInput", (v) => {
@@ -1561,9 +1836,65 @@ wireField("removeField", "removeInput", (v) => {
 });
 
 /* ============================================================
+   Settings UI wiring
+   ============================================================ */
+function refreshKeyStatus() {
+  const status = document.getElementById("apiKeyStatus");
+  const key = getApiKey();
+  if (!status) return;
+  if (key) {
+    status.textContent = "✓ Ключ сохранён (" + key.slice(0, 12) + "…" + key.slice(-4) + ")";
+    status.style.color = "var(--success)";
+  } else {
+    status.textContent = "Ключ не задан — AI ключевые слова отключены";
+    status.style.color = "var(--text-soft)";
+  }
+}
+
+document.getElementById("saveKey").addEventListener("click", () => {
+  const v = document.getElementById("apiKeyInput").value.trim();
+  if (!v) { window.__toast("Введите ключ", 1500); return; }
+  if (!v.startsWith("sk-ant")) { window.__toast("Похоже, не Anthropic-ключ", 2000); return; }
+  setApiKey(v);
+  document.getElementById("apiKeyInput").value = "";
+  refreshKeyStatus();
+  window.__toast("✓ Ключ сохранён", 1500);
+});
+
+document.getElementById("clearKey").addEventListener("click", () => {
+  setApiKey("");
+  document.getElementById("apiKeyInput").value = "";
+  refreshKeyStatus();
+  window.__toast("Ключ удалён", 1500);
+});
+
+document.getElementById("resetInventory").addEventListener("click", () => {
+  if (!confirm("Сбросить аптечку к исходному списку? Все ваши изменения будут потеряны.")) return;
+  inventory = JSON.parse(JSON.stringify(INITIAL_INVENTORY));
+  saveInventory();
+  renderInventory();
+  window.__closeAllModals();
+  window.__toast("Аптечка сброшена", 1500);
+});
+
+document.getElementById("btnSettings").addEventListener("click", refreshKeyStatus);
+
+/* Expose reset for the bootstrap-side closeAllModals */
+window.__resetSheets = function() {
+  try { resetAddSheet(); } catch (e) {}
+  try { resetRemoveSheet(); } catch (e) {}
+};
+
+/* ============================================================
    Init
    ============================================================ */
-renderInventory();
+try {
+  renderInventory();
+  refreshKeyStatus();
+} catch (e) {
+  console.error(e);
+  if (window.__setReady) window.__setReady("err", "Init: " + e.message);
+}
 
 </script>
 </body>
