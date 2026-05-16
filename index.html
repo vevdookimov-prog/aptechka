@@ -557,6 +557,13 @@
           <span id="addQty">1</span>
           <button id="addPlus" type="button">+</button>
         </div>
+        <div style="margin-top:16px;">
+          <div style="font-size:13px; color:var(--text-soft); margin-bottom:6px;">Что лечит? <span style="color:var(--text-faint)">(через запятую — можно по-русски и по-английски)</span></div>
+          <div class="field" id="addKeywordsField" style="margin-bottom:6px;">
+            <input id="addKeywords" type="text" placeholder="напр. headache, голова, fever, спина" autocomplete="off" spellcheck="false" />
+          </div>
+          <div id="addKeywordsPreview" style="font-size:12px; color:var(--text-faint); min-height:14px;"></div>
+        </div>
         <button class="confirm" id="addConfirm" type="button">Добавить</button>
       </div>
     </div>
@@ -753,107 +760,148 @@ async function aiGenerateKeywords(medicineName, allowedCats) {
    Maps user query words to canonical medicine categories.
    ============================================================ */
 const CATEGORY_TERMS = {
-  respiratory: ["lungs","lung","breath","breathe","breathing","airway","airways","respiratory","chest","wheeze","wheezing","shortness of breath",
-                "легкие","лёгкие","лёгкое","лёгких","легких","дыхание","дышать","дышу","грудь","грудная","грудной","одышка","хрипы","дыхательный","дыхательная"],
-  cough: ["cough","coughing","phlegm","mucus","sputum","chesty",
-          "кашель","кашлять","кашляю","мокрота","мокроту","откашливание","покашливание"],
-  cough_dry: ["dry cough","сухой кашель","сухой","надсадный"],
-  cough_wet: ["wet cough","productive cough","влажный кашель","мокрый кашель","продуктивный"],
-  throat: ["throat","sore throat","tonsil","tonsils","tonsillitis","laryngitis","strep","pharyngitis",
-           "горло","ангина","першит","першение","тонзиллит","ларингит","фарингит","миндалины","глотать","больно глотать"],
-  nose: ["nose","nasal","congestion","stuffy","runny nose","sinus","rhinitis","stuffed up","blocked nose",
-         "нос","носа","носу","насморк","заложенность","заложен","ринит","сопли","сопля","выделения из носа"],
-  ear: ["ear","ears","earache","ear pain","otitis","ear infection",
-        "ухо","уха","уши","ушная","отит","боль в ухе","ушах"],
-  eye: ["eye","eyes","conjunctivitis","pink eye","stye","eye infection","eye drops",
-        "глаз","глаза","глазам","конъюнктивит","ячмень","глазные"],
-  head: ["head","headache","migraine","head pain","temple",
-         "голова","голову","головы","головная боль","мигрень","болит голова","висок","виски"],
-  fever: ["fever","temperature","feverish","high temperature","hot","temp",
-          "жар","температура","температуры","лихорадка","жарко","горячий","температурит"],
-  pain_general: ["pain","ache","hurt","sore","aching","painful","hurts",
-                 "боль","болит","ноет","ноющая","больно","болезненно"],
-  pain_severe: ["severe pain","strong pain","intense pain","unbearable",
-                "сильная боль","острая боль","невыносимая","нестерпимая"],
-  toothache: ["tooth","teeth","toothache","dental","gum","gums",
-              "зуб","зубы","зубная боль","болит зуб","десна","дёсны","десны"],
-  body_ache: ["body ache","muscle ache","sore muscles","ломота","ломит","мышечная боль","ноют мышцы"],
-  back_pain: ["back","back pain","backache","lumbago","spine","спина","спине","поясница","поясницу","остеохондроз","радикулит"],
-  joint_pain: ["joint","joints","arthritis","knee","elbow","сустав","суставы","коленка","колено","локоть","артрит","артроз"],
-  inflammation: ["inflammation","swelling","swollen","inflamed","воспаление","воспалён","воспалена","опухло","отёк","отек","припухлость"],
-  antibiotic: ["antibiotic","antibiotics","bacterial","bacterial infection","strep","staph",
-               "антибиотик","антибиотики","бактериальная","бактерия","нагноение"],
-  antiviral: ["virus","viral","flu","influenza","antiviral",
-              "грипп","орви","орз","вирус","вирусная","противовирусное"],
-  antifungal: ["fungus","fungal","yeast","candida","thrush","yeast infection","athlete foot",
-               "грибок","грибковая","молочница","кандидоз","кандида"],
-  allergy: ["allergy","allergies","allergic","antihistamine","hay fever","hives","itch","itchy","itching","rash","urticaria","sneezing",
-            "аллергия","аллергический","аллергическая","зуд","чешется","крапивница","сенная лихорадка","антигистамин","чихание","чихаю"],
-  digestive: ["stomach","stomach ache","digestion","digestive","belly","abdominal","abdomen","gas","bloating","heartburn","indigestion","reflux","gastritis","upset stomach","tummy",
-              "желудок","желудке","желудка","живот","животе","живота","пищеварение","изжога","вздутие","газы","метеоризм","отрыжка","гастрит","рефлюкс"],
-  diarrhea: ["diarrhea","diarrhoea","loose stool","runs","watery stool",
-             "понос","диарея","жидкий стул","расстройство кишечника","расстройство желудка"],
-  constipation: ["constipation","constipated","can't poop","запор","запоры","не могу сходить"],
-  nausea: ["nausea","vomit","vomiting","sick","throw up","queasy","motion sickness",
-           "тошнота","рвота","тошнит","укачивание","укачивает","блюёт","блюет"],
-  poisoning: ["poisoning","food poisoning","toxin","detox","detoxification",
-              "отравление","отравился","отравилась","детокс","токсины"],
-  liver: ["liver","gallbladder","bile","gallstones","hepatic",
-          "печень","печени","желчь","желчный","печёночный","печеночный"],
-  skin: ["skin","rash","wound","cut","burn","eczema","dermatitis","psoriasis","scrape","scratch","blister","irritation","dry skin",
-         "кожа","кожи","сыпь","рана","ранка","ожог","экзема","дерматит","псориаз","порез","царапина","раздражение","сухая кожа"],
-  antiseptic: ["antiseptic","disinfect","disinfectant","sanitize",
-               "антисептик","дезинфекция","обеззараживание","обработать"],
-  urinary: ["urine","urinary","cystitis","bladder","uti","painful urination","frequent urination",
-            "мочевой","цистит","моча","мочи","больно писать","часто бегаю","пузырь","пузыря"],
-  vaginal: ["vaginal","vagina","discharge","yeast infection",
-            "вагинальный","влагалище","выделения","зуд внизу"],
-  gynecological: ["gynecological","gynecology","gyno","cycle","menstrual","menstruation","period","periods","cramps","pms",
-                  "гинеколог","гинекология","цикл","месячные","менструация","пмс","менструальные","предменструальный"],
-  contraceptive: ["contraceptive","contraception","birth control","pill","ocp",
-                  "контрацепция","противозачаточные","ок","оральный контрацептив","предохранение"],
-  pregnancy_test: ["pregnancy test","pregnancy","тест на беременность","беременность"],
-  ovulation_test: ["ovulation","ovulation test","овуляция","тест на овуляцию","зачатие"],
-  bleeding: ["bleeding","nosebleed","heavy bleeding","heavy period","hemostatic",
-             "кровотечение","носовое кровотечение","кровь из носа","обильные","кровит"],
-  spasm: ["spasm","cramp","cramps","colic","muscle cramp","stomach cramp",
-          "спазм","спазмы","колика","колики","схватка","судорога","судороги","свело"],
-  nervous: ["stress","stressed","anxiety","anxious","sleep","insomnia","calm","relaxing","sedative","panic","nervous","worried",
-            "стресс","тревога","тревожность","бессонница","нервы","нервничаю","успокоительное","сон","заснуть","волнуюсь","паника","нервная"],
-  depression: ["depression","mood","sad","depressed","low mood",
-               "депрессия","настроение","грустно","плохое настроение"],
-  immune: ["immune","immunity","immune system","cold prevention","weak immune",
-           "иммунитет","иммунный","профилактика","укрепление","ослабленный иммунитет"],
-  vitamin: ["vitamin","vitamins","supplement","mineral",
-            "витамин","витамины","добавка","бад","минерал","минералы"],
-  magnesium: ["magnesium","magnesium deficiency",
-              "магний","магния"],
-  asthma: ["asthma","wheezing","inhaler","asthma attack",
-           "астма","ингалятор","свистящее дыхание","удушье","приступ астмы"],
-  bronchitis: ["bronchitis","bronchial","bronchi","bronchial infection","croup",
-               "бронхит","бронхиальный","бронхи","бронхов","ларингит"],
-  sinusitis: ["sinusitis","sinus infection","sinus","frontal sinus",
-              "синусит","гайморит","пазухи","фронтит"],
-  herpes: ["herpes","cold sore","cold sores","fever blister","lip blister","hsv",
-           "герпес","простуда на губах","пузырьки на губе"],
-  cardiovascular: ["heart","cardio","cardiac","palpitation","palpitations","arrhythmia",
-                   "сердце","сердечный","кардио","сердцебиение","аритмия"],
-  blood_pressure_high: ["high blood pressure","hypertension","high bp",
-                        "давление","гипертония","высокое давление","повышенное давление"],
+  respiratory: ["lungs","lung","pulmonary","breath","breathe","breathing","airway","airways","respiratory","chest","wheeze","wheezing","shortness of breath","sob","cant breathe","breathless","raspy","tight chest","heavy chest",
+                "легкие","лёгкие","лёгкое","лёгких","легких","лёгочный","легочный","пульмональный","дыхание","дышать","дышу","задыхаюсь","задыхается","грудь","грудная","грудной","в груди","одышка","хрипы","хрипит","свистит","свист","дыхательный","дыхательная","тяжело дышать","нечем дышать"],
+  cough: ["cough","coughing","cough fit","phlegm","mucus","sputum","chesty","hack","hacking",
+          "кашель","кашлять","кашляю","кашляет","покашливание","мокрота","мокроту","мокроты","откашливание","откашливать","покашливание","перхать","перхает"],
+  cough_dry: ["dry cough","tickly cough","irritating cough","barking cough",
+              "сухой кашель","сухой","надсадный","лающий","раздражающий кашель","непродуктивный"],
+  cough_wet: ["wet cough","productive cough","chesty cough","mucusy cough",
+              "влажный кашель","мокрый кашель","продуктивный","с мокротой"],
+  throat: ["throat","sore throat","scratchy throat","throat pain","tonsil","tonsils","tonsillitis","laryngitis","strep","strep throat","pharyngitis","swollen tonsils","hoarse","hoarseness","lost voice","painful swallow","painful swallowing",
+           "горло","горла","горлу","ангина","першит","першение","тонзиллит","ларингит","фарингит","миндалины","миндалин","миндалинах","глотать","больно глотать","сел голос","осип","севший голос","охрип","саднит","ком в горле"],
+  nose: ["nose","nasal","congestion","stuffy","runny nose","sinus","rhinitis","stuffed up","blocked nose","snot","snotty","sneeze","sneezing","postnasal drip",
+         "нос","носа","носу","носом","насморк","заложенность","заложен","заложило","ринит","сопли","сопля","сопельки","выделения из носа","течет из носа","чихание","чихаю","заложенный нос"],
+  ear: ["ear","ears","earache","ear pain","ear ache","otitis","ear infection","ringing","ringing in ear","tinnitus","ear pressure","clogged ear",
+        "ухо","уха","уши","ушах","ушная","ушной","отит","боль в ухе","заложило ухо","шум в ушах","звон в ушах","стреляет ухо"],
+  eye: ["eye","eyes","eyelid","eyelids","conjunctivitis","pink eye","stye","eye infection","eye drops","red eye","red eyes","watery eye","watery eyes","itchy eye","itchy eyes","dry eye","blurry","eye strain",
+        "глаз","глаза","глазам","глазу","глазной","веко","веки","конъюнктивит","ячмень","глазные","покраснение глаз","слезятся глаза","зудят глаза","сухой глаз","ярко"],
+  head: ["head","headache","head ache","head pain","migraine","temple","temples","forehead","skull","cluster headache","tension headache","throbbing head","brain","brains","cranium",
+         "голова","голову","головы","головной","головная боль","болит голова","болит башка","башка","мигрень","висок","виски","в висках","лоб","во лбу","темечко","черепно","череп","мозги","в мозгу","голову раскалывает","раскалывается голова"],
+  fever: ["fever","high fever","temperature","feverish","high temperature","hot","temp","running a temperature","chills","sweats","febrile","pyrexia",
+          "жар","температура","температуры","высокая температура","лихорадка","жарко","горит","горячий","потеет","пот","потливость","температурит","знобит","озноб","трясет"],
+  pain_general: ["pain","ache","aches","hurt","hurts","sore","aching","painful","tender","throbbing","stinging","stabbing","dull pain","sharp pain","painkiller","analgesic","relieve pain",
+                 "боль","болит","болят","ноет","ноющая","ноющий","больно","болезненно","острая боль","тупая боль","режущая","колющая","обезболивающее","анальгетик","снять боль"],
+  pain_severe: ["severe pain","strong pain","intense pain","unbearable pain","worst pain","killing me","killer pain","excruciating","agonizing","crippling pain",
+                "сильная боль","острая боль","невыносимая","нестерпимая","ужасная боль","адская боль","мучительная","зверская боль"],
+  toothache: ["tooth","teeth","toothache","tooth pain","dental","dental pain","gum","gums","gum pain","cavity","cavities","wisdom tooth","molar","filling","abscess","tooth abscess",
+              "зуб","зубы","зубов","зубная боль","болит зуб","зубная","десна","дёсны","десны","десен","десна болят","кариес","пульпит","флюс","коренной зуб","мудрости","пломба"],
+  body_ache: ["body ache","body aches","muscle ache","muscle pain","sore muscles","myalgia","aches all over","achy","whole body hurts",
+              "ломота","ломит","ломота в теле","все тело","мышечная боль","мышцы болят","мышцы","ноют мышцы","разбит","ломота в костях"],
+  back_pain: ["back","back pain","backache","lower back","upper back","mid back","lumbago","spine","spinal","sciatica","disc","disk","slipped disc","herniated","stiff back",
+              "спина","спине","спину","поясница","поясницу","поясничный","остеохондроз","радикулит","грыжа","позвоночник","позвоночника","ишиас","ломит спину","прострелило","прострел","скованность спины"],
+  neck_pain: ["neck","neck pain","stiff neck","cervical","neck stiffness","crick",
+              "шея","шеи","шею","шее","шейный","шейная","шейный отдел","затекла шея","свернул шею","свело шею"],
+  joint_pain: ["joint","joints","joint pain","arthritis","arthritic","osteoarthritis","rheumatism","rheumatic","gout","knee","knees","knee pain","elbow","wrist","ankle","hip","hip pain","finger joints","shoulder","shoulders","shoulder pain",
+               "сустав","суставы","суставах","суставной","коленка","колено","колени","колене","локоть","локти","запястье","лодыжка","голеностоп","тазобедренный","бедро","плечо","плечи","в плече","артрит","артроз","ревматизм","подагра","ноют суставы","ломит суставы"],
+  bones: ["bone","bones","bone pain","skeletal","fracture","fractures","broken bone","osteoporosis","osteopenia","calcium deficiency",
+          "кость","кости","костей","костях","костная","скелет","скелетный","перелом","переломы","остеопороз","дефицит кальция","ломкие кости","ноют кости"],
+  inflammation: ["inflammation","swelling","swollen","inflamed","redness","puffy","puffed up","puffiness","nsaid","anti-inflammatory",
+                 "воспаление","воспалён","воспалена","воспалённый","воспалена","опухло","опухоль","отёк","отек","отеки","припухлость","краснота","покраснение","нпвс","противовоспалительное"],
+  antibiotic: ["antibiotic","antibiotics","bacterial","bacterial infection","strep","staph","abscess","pus","purulent","infection",
+               "антибиотик","антибиотики","бактериальная","бактерия","нагноение","гной","гнойный","гнойник","абсцесс","инфекция","заражение"],
+  antiviral: ["virus","viral","flu","influenza","antiviral","viral infection","stomach flu","norovirus",
+              "грипп","орви","орз","вирус","вирусная","противовирусное","вирусняк","ротавирус","норовирус"],
+  antifungal: ["fungus","fungal","yeast","candida","thrush","yeast infection","athlete foot","athletes foot","ringworm","jock itch","nail fungus",
+               "грибок","грибковая","грибковый","молочница","кандидоз","кандида","стригущий лишай","ногтевой грибок","грибок ногтей","грибок стопы"],
+  allergy: ["allergy","allergies","allergic","allergic reaction","antihistamine","hay fever","seasonal allergy","pollen","dust","dust mites","pet allergy","dander","hives","itch","itchy","itching","rash","urticaria","sneezing","watery eyes",
+            "аллергия","аллергий","аллергический","аллергическая","аллерген","антигистамин","сенная лихорадка","поллиноз","пыльца","пыль","шерсть","на пыль","на шерсть","на цветение","зуд","чешется","крапивница","чихание","чихаю","слезятся","слезоточит","реакция на"],
+  digestive: ["stomach","stomach ache","stomach pain","digestion","digestive","belly","belly ache","abdominal","abdomen","abdo","gas","bloating","bloated","heartburn","indigestion","reflux","acid reflux","gerd","gastritis","ulcer","ulcers","upset stomach","tummy","tummy ache","burp","burping","belching","gut","gut pain","intestine","intestines","intestinal","colitis","ibs",
+              "желудок","желудке","желудка","живот","животе","живота","в животе","пищеварение","расстройство","изжога","изжогу","вздутие","газы","метеоризм","отрыжка","гастрит","рефлюкс","язва","язвы","эзофагит","колит","срк","кишечник","кишечника","кишках","кишки","в кишечнике","кишечный"],
+  diarrhea: ["diarrhea","diarrhoea","loose stool","loose stools","watery stool","watery stools","runs","the runs","trots","poop","frequent poop","cant stop pooping",
+             "понос","поноса","диарея","жидкий стул","расстройство кишечника","расстройство желудка","частый стул","водянистый стул"],
+  constipation: ["constipation","constipated","cant poop","can't poop","hard stool","hard stools","blocked","backed up","strain",
+                 "запор","запоры","не могу сходить","твёрдый стул","затрудненная дефекация","залегло"],
+  nausea: ["nausea","nauseous","nauseated","queasy","queasiness","vomit","vomiting","sick","throwing up","throw up","puke","puking","gag","gagging","motion sickness","morning sickness","sea sick","car sick",
+           "тошнота","тошнит","мутит","мутно","рвота","рвет","блюёт","блюет","тошниловка","укачивание","укачивает","укачало","в самолете","в машине"],
+  poisoning: ["poisoning","food poisoning","poison","toxin","toxins","detox","detoxification","sorbent","alcohol poisoning","hangover",
+              "отравление","отравился","отравилась","отравил","отравиться","детокс","токсины","сорбент","похмелье","перебрал","алкогольное отравление"],
+  liver: ["liver","gallbladder","bile","gallstones","hepatic","fatty liver","cirrhosis","liver pain",
+          "печень","печени","печёнка","желчь","желчный","желчных","печёночный","печеночный","жировой гепатоз","цирроз","билиарный"],
+  kidney: ["kidney","kidneys","renal","kidney stone","kidney stones","kidney pain","nephritis","pyelonephritis",
+           "почка","почки","почек","почечный","почечная","почечная колика","камни в почках","нефрит","пиелонефрит"],
+  skin: ["skin","rash","rashes","wound","cut","cuts","burn","burns","eczema","dermatitis","psoriasis","scrape","scratch","scratches","blister","blisters","irritation","dry skin","peeling skin","cracked skin","acne","pimple","pimples","zit","zits","abscess",
+         "кожа","кожи","коже","кожный","сыпь","высыпания","раздражение","рана","ранка","раны","ожог","ожоги","экзема","дерматит","псориаз","порез","порезы","царапина","царапины","ссадина","волдырь","шелушение","трещины","сухая кожа","прыщи","прыщик","акне","угри","нарыв"],
+  antiseptic: ["antiseptic","disinfect","disinfectant","sanitize","sanitizer","germs",
+               "антисептик","дезинфекция","дезинфицирующее","обеззараживание","обработать","микробы"],
+  urinary: ["urine","urinary","cystitis","bladder","uti","painful urination","frequent urination","burning urination","urgency","incontinence",
+            "мочевой","мочевыводящий","цистит","моча","мочи","больно писать","часто бегаю","часто в туалет","пузырь","пузыря","жжение при мочеиспускании","недержание"],
+  vaginal: ["vaginal","vagina","discharge","yeast infection","bv","bacterial vaginosis","vulvovaginitis",
+            "вагинальный","влагалище","выделения","зуд внизу","молочница","бактериальный вагиноз","вульвовагинит"],
+  gynecological: ["gynecological","gynecology","gyno","cycle","menstrual","menstruation","period","periods","period pain","cramps","menstrual cramps","pms","pmdd","ovary","ovarian","uterus","uterine",
+                  "гинеколог","гинекология","цикл","месячные","менструация","менструации","пмс","менструальные","предменструальный","яичник","яичники","матка","маточный","матки"],
+  contraceptive: ["contraceptive","contraception","birth control","pill","ocp","oral contraceptive","emergency contraception","plan b","morning after",
+                  "контрацепция","противозачаточные","ок","оральный контрацептив","предохранение","посткоитальный","экстренная контрацепция"],
+  pregnancy_test: ["pregnancy test","pregnancy","preggo","preggers","expecting",
+                   "тест на беременность","беременность","беременна","залетела"],
+  ovulation_test: ["ovulation","ovulation test","fertility","fertile",
+                   "овуляция","тест на овуляцию","зачатие","фертильность","фертильный"],
+  bleeding: ["bleeding","bleed","bleeds","nosebleed","heavy bleeding","heavy period","heavy periods","hemostatic","blood loss",
+             "кровотечение","кровотечения","носовое кровотечение","кровь из носа","кровит","обильные","обильные месячные","кровопотеря"],
+  spasm: ["spasm","spasms","cramp","cramps","colic","muscle cramp","stomach cramp","abdominal cramp","period cramp","leg cramps","calf cramp",
+          "спазм","спазмы","колика","колики","схватка","схватки","судорога","судороги","свело","сводит","сведенная мышца","спазмолитик","ноги сводит"],
+  nervous: ["stress","stressed","stressful","anxiety","anxious","anxiousness","worry","worried","nervous","nervousness","panic","panic attack","sleep","insomnia","cant sleep","trouble sleeping","sedative","calm","calming","relax","relaxing","relaxation","jitters","tense","tension","overwhelmed",
+            "стресс","стрессовый","тревога","тревожность","беспокойство","бессонница","не могу уснуть","нервы","нервничаю","нервозность","успокоительное","сон","заснуть","засыпать","волнуюсь","паника","паническая атака","нервная","напряжение","перенапряжение","раздражительность"],
+  depression: ["depression","mood","sad","sadness","depressed","low mood","blue","feeling down","apathy","apathetic",
+               "депрессия","депрессивный","настроение","грустно","грусть","плохое настроение","подавленность","апатия","нет сил радоваться","тоска"],
+  immune: ["immune","immunity","immune system","cold prevention","weak immune","weak immunity","prone to colds","frequent colds","immune booster","immunomodulator",
+           "иммунитет","иммунный","иммунная","иммуномодулятор","профилактика","укрепление","ослабленный иммунитет","часто болею","часто простужаюсь","часто болеет"],
+  vitamin: ["vitamin","vitamins","supplement","supplements","mineral","minerals","multivitamin","deficiency","nutrient",
+            "витамин","витамины","добавка","добавки","бад","бады","минерал","минералы","поливитамины","нехватка","недостаток","дефицит"],
+  magnesium: ["magnesium","magnesium deficiency","mag",
+              "магний","магния","нехватка магния"],
+  iron_deficiency: ["iron","iron deficiency","anemia","anaemia","low hemoglobin","ferritin","tired iron",
+                    "железо","железодефицит","анемия","низкий гемоглобин","малокровие","ферритин"],
+  asthma: ["asthma","wheezing","inhaler","asthma attack","reactive airway","bronchospasm",
+           "астма","ингалятор","свистящее дыхание","удушье","приступ астмы","бронхоспазм","спазм бронхов"],
+  bronchitis: ["bronchitis","bronchial","bronchi","bronchial infection","croup","obstructive bronchitis",
+               "бронхит","бронхиальный","бронхи","бронхов","ларингит","обструктивный","обструкция"],
+  sinusitis: ["sinusitis","sinus infection","sinus","frontal sinus","sinus pressure","sinus headache","sinus congestion","ethmoiditis",
+              "синусит","гайморит","пазухи","в пазухах","фронтит","этмоидит","давление в голове"],
+  herpes: ["herpes","cold sore","cold sores","fever blister","lip blister","hsv","oral herpes","genital herpes","shingles",
+           "герпес","простуда на губах","пузырьки на губе","пузырьки","опоясывающий лишай"],
+  cardiovascular: ["heart","cardio","cardiac","palpitation","palpitations","arrhythmia","tachycardia","bradycardia","angina","chest pain heart","racing heart","skipped beat",
+                   "сердце","сердечный","сердечная","кардио","сердцебиение","аритмия","тахикардия","брадикардия","стенокардия","в груди жмёт","сердце колотится"],
+  blood_pressure_high: ["high blood pressure","hypertension","high bp","elevated bp",
+                        "давление","гипертония","высокое давление","повышенное давление","скачет давление"],
   blood_pressure_low: ["low blood pressure","hypotension","low bp",
-                       "пониженное давление","гипотония","низкое давление"],
-  cold_flu: ["cold","common cold","cold and flu","flu","sick","unwell","grippe",
-             "простуда","орви","орз","заболел","заболела","недомогание","температура и насморк"],
-  hand_care: ["hand cream","hands","cracked hands",
-              "крем для рук","руки","сухие руки","трещины на руках"],
-  body_lotion: ["lotion","body cream","moisturizer","moisturiser",
-                "лосьон","увлажняющий","для тела","увлажнение"],
-  pediatric: ["child","children","kid","kids","baby","infant","toddler",
-              "ребёнок","ребенок","дети","детям","детский","малыш","младенец","грудничок"],
-  decongestant: ["decongestant","stuffy nose","blocked nose","clear nose",
-                 "от заложенности","деконгестант","пробить нос"],
-  hemorrhoids: ["hemorrhoids","piles","геморрой"],
-  motion_sickness: ["motion sickness","seasick","car sick","укачивание","морская болезнь"],
+                       "пониженное давление","гипотония","низкое давление","низкое давление кружится голова"],
+  cold_flu: ["cold","common cold","cold and flu","flu","sick","unwell","grippe","feeling rough","under the weather","seasonal flu",
+             "простуда","орви","орз","заболел","заболела","заболевший","недомогание","температура и насморк","разболелся","свалился"],
+  hand_care: ["hand cream","hands","cracked hands","dry hands","chapped hands","rough hands",
+              "крем для рук","руки","сухие руки","трещины на руках","потрескавшиеся","шершавые руки"],
+  body_lotion: ["lotion","body cream","moisturizer","moisturiser","body lotion","dry body",
+                "лосьон","увлажняющий","для тела","увлажнение","увлажнитель"],
+  pediatric: ["child","children","kid","kids","baby","babies","infant","toddler","newborn","for children",
+              "ребёнок","ребенок","дети","детям","для детей","детский","детская","малыш","младенец","грудничок","новорожденный"],
+  decongestant: ["decongestant","stuffy nose","blocked nose","clear nose","unblock nose",
+                 "от заложенности","деконгестант","пробить нос","разблокировать нос"],
+  hemorrhoids: ["hemorrhoids","piles","anal","rectal","anal itch","perianal",
+                "геморрой","геморроя","геморроидальный","анальный зуд","анальная трещина"],
+  motion_sickness: ["motion sickness","seasick","car sick","airsick","travel sickness",
+                    "укачивание","морская болезнь","укачивает в машине","укачивает в самолете"],
+  dizziness: ["dizzy","dizziness","vertigo","lightheaded","lightheadedness","off balance","spinning","feeling faint","near faint","syncope",
+              "головокружение","кружится голова","закружилось","потемнело в глазах","шатает","шатает","предобморочное","обморок","шум в голове"],
+  fatigue: ["fatigue","tired","tiredness","exhaustion","exhausted","weak","weakness","drained","worn out","no energy","sleepy","drowsy","drowsiness","lethargy",
+            "усталость","устал","устала","утомление","изнеможение","слабость","сил нет","нет энергии","сонливость","клонит в сон","разбитость","вялость"],
+  oral_health: ["mouth","mouth sore","mouth ulcer","canker sore","stomatitis","gingivitis","oral","aphthous","bad breath","halitosis",
+                "рот","во рту","язва во рту","стоматит","афта","афты","гингивит","неприятный запах изо рта","заеды"],
+  thyroid: ["thyroid","hypothyroid","hyperthyroid","goiter","tsh",
+            "щитовидка","щитовидная","щитовидной железы","гипотиреоз","гипертиреоз","зоб"],
+  diabetes: ["diabetes","diabetic","blood sugar","glucose","hyperglycemia","hypoglycemia","insulin",
+             "диабет","диабетический","сахар в крови","глюкоза","гипергликемия","гипогликемия","инсулин"],
+  hair: ["hair","hair loss","baldness","alopecia","thin hair","hair fall","scalp",
+         "волосы","выпадение волос","облысение","алопеция","редкие волосы","кожа головы"],
+  weight: ["weight","weight loss","weight gain","obesity","appetite","appetite loss","appetite suppressant",
+           "вес","похудение","набор веса","ожирение","аппетит","снижение аппетита","потеря аппетита"],
+  smoking: ["smoking","quit smoking","nicotine","cigarette","tobacco",
+            "курение","бросить курить","никотин","сигареты","табак"],
+  varicose: ["varicose","varicose veins","veins","venous","leg veins","spider veins",
+             "варикоз","варикозный","вены","венозный","сосудистые звёздочки"],
+  hemostatic_local: ["bandage","gauze","plaster","band-aid","bandaid","sticky plaster",
+                     "бинт","повязка","пластырь","лейкопластырь","марля"],
+  pediatric_fever: ["children fever","kids fever","baby fever","child temperature",
+                    "детская температура","температура у ребенка","ребенок горячий","малыш с температурой"],
 };
 
 /* ============================================================
@@ -1344,6 +1392,62 @@ function expandQuery(query) {
 }
 
 /* ============================================================
+   Keyword expander — used when ADDING a medicine.
+   Takes free text like "head, body ache, bones" and returns
+   { cats, tags } where tags include the user's input PLUS
+   every related synonym (so storing "head" also stores
+   "headache", "голова", "болит голова", etc.).
+   ============================================================ */
+function expandKeywords(text) {
+  if (!text || !text.trim()) return { cats: [], tags: [] };
+  const idx = buildSynonymIndex();
+  const parts = text.split(/[,;\n]/).map(s => normalize(s)).filter(Boolean);
+  const cats = new Set();
+  const tags = new Set();
+  function addCat(c) {
+    cats.add(c);
+    const list = CATEGORY_TERMS[c] || [];
+    for (const term of list) tags.add(normalize(term));
+  }
+  for (const piece of parts) {
+    if (!piece) continue;
+    tags.add(piece);
+    if (idx.has(piece)) {
+      for (const c of idx.get(piece)) addCat(c);
+    }
+    const tokens = piece.split(/\s+/).filter(t => t.length >= 2);
+    for (let i = 0; i < tokens.length - 1; i++) {
+      const phrase = tokens[i] + " " + tokens[i+1];
+      if (idx.has(phrase)) for (const c of idx.get(phrase)) addCat(c);
+    }
+    for (const tok of tokens) {
+      tags.add(tok);
+      if (idx.has(tok)) {
+        for (const c of idx.get(tok)) addCat(c);
+        continue;
+      }
+      if (tok.length >= 3) {
+        for (const key of idx.keys()) {
+          if (key.includes(" ")) continue;
+          if (key.startsWith(tok) || tok.startsWith(key)) {
+            for (const c of idx.get(key)) addCat(c);
+          }
+        }
+      }
+      if (tok.length >= 4) {
+        for (const key of idx.keys()) {
+          if (key.includes(" ")) continue;
+          const d = levenshtein(tok, key);
+          const tol = Math.max(1, Math.floor(Math.max(tok.length, key.length) / 4));
+          if (d <= tol) for (const c of idx.get(key)) addCat(c);
+        }
+      }
+    }
+  }
+  return { cats: [...cats], tags: [...tags] };
+}
+
+/* ============================================================
    Fuzzy name match
    ============================================================ */
 function fuzzyNameScore(query, target) {
@@ -1679,6 +1783,10 @@ function resetAddSheet() {
   document.getElementById("addSuggestions").innerHTML = "";
   document.getElementById("addQtySection").style.display = "none";
   document.getElementById("addQty").textContent = "1";
+  const kw = document.getElementById("addKeywords");
+  if (kw) kw.value = "";
+  const prev = document.getElementById("addKeywordsPreview");
+  if (prev) prev.textContent = "";
 }
 
 document.getElementById("addMinus").addEventListener("click", () => {
@@ -1688,12 +1796,28 @@ document.getElementById("addPlus").addEventListener("click", () => {
   if (addQty < 99) { addQty++; document.getElementById("addQty").textContent = addQty; }
 });
 
+document.getElementById("addKeywords").addEventListener("input", function() {
+  const preview = document.getElementById("addKeywordsPreview");
+  const v = this.value;
+  if (!v.trim()) { preview.textContent = ""; return; }
+  const exp = expandKeywords(v);
+  const ntags = exp.tags.length;
+  const ncats = exp.cats.length;
+  if (!ntags) { preview.textContent = "ничего не распознано"; return; }
+  const sample = exp.tags.slice(0, 6).join(", ");
+  preview.textContent = "+" + ntags + " ключевых слов · " + ncats + " категорий · " + sample + (ntags > 6 ? "…" : "");
+});
+
 document.getElementById("addConfirm").addEventListener("click", async () => {
   if (!addSelected) return;
-  const btn = document.getElementById("addConfirm");
+  const userKwRaw = document.getElementById("addKeywords").value;
+  const userExp = expandKeywords(userKwRaw);
+
   let newItem = null;
+  let targetItem = null;
   if (addSelected.fromInventory) {
     addSelected.item.qty += addQty;
+    targetItem = addSelected.item;
   } else if (addSelected.fromDB) {
     const db = addSelected.dbItem;
     newItem = {
@@ -1705,6 +1829,7 @@ document.getElementById("addConfirm").addEventListener("click", async () => {
       tags: db.tags ? db.tags.slice() : []
     };
     inventory.push(newItem);
+    targetItem = newItem;
   } else {
     newItem = {
       name: addSelected.name,
@@ -1714,12 +1839,18 @@ document.getElementById("addConfirm").addEventListener("click", async () => {
       tags: []
     };
     inventory.push(newItem);
+    targetItem = newItem;
   }
+
+  // Merge user-typed keywords (with synonym expansion) into the target item
+  if (targetItem && (userExp.cats.length || userExp.tags.length)) {
+    targetItem.cats = [...new Set([...(targetItem.cats || []), ...userExp.cats])];
+    targetItem.tags = [...new Set([...(targetItem.tags || []), ...userExp.tags])];
+  }
+
   saveInventory();
   renderInventory();
 
-  // If we have an AI key and this is a NEW medicine (not just incrementing
-  // an existing inventory item), enrich with AI-generated keywords.
   const hasKey = !!getApiKey();
   const needsEnrichment = newItem && (!newItem.cats || newItem.cats.length === 0 || !addSelected.fromDB);
   if (hasKey && newItem && needsEnrichment) {
@@ -1730,22 +1861,21 @@ document.getElementById("addConfirm").addEventListener("click", async () => {
     if (ai) {
       if (ai.desc && (!newItem.desc || newItem.desc === "Добавлено вручную.")) newItem.desc = ai.desc;
       if (ai.cats && ai.cats.length) {
-        const set = new Set([...(newItem.cats || []), ...ai.cats]);
-        newItem.cats = [...set];
+        newItem.cats = [...new Set([...(newItem.cats || []), ...ai.cats])];
       }
       if (ai.tags && ai.tags.length) {
-        const set = new Set([...(newItem.tags || []), ...ai.tags]);
-        newItem.tags = [...set];
+        newItem.tags = [...new Set([...(newItem.tags || []), ...ai.tags])];
       }
       saveInventory();
       renderInventory();
-      window.__toast && window.__toast("✓ Добавлено + " + (ai.tags ? ai.tags.length : 0) + " ключевых слов", 2500);
+      window.__toast && window.__toast("✓ Добавлено + AI ключей", 2200);
     } else {
-      window.__toast && window.__toast("Добавлено (без AI-ключей)", 2000);
+      window.__toast && window.__toast("Добавлено (без AI)", 1800);
     }
   } else {
     closeAllModals();
-    window.__toast && window.__toast("✓ Добавлено", 1500);
+    const total = (targetItem.tags || []).length;
+    window.__toast && window.__toast("✓ Добавлено · " + total + " ключей", 1800);
   }
 });
 
