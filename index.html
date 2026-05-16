@@ -1530,18 +1530,21 @@ function renderAdvice(text) {
 function wireField(fieldId, inputId, onInput) {
   const field = document.getElementById(fieldId);
   const input = document.getElementById(inputId);
+  if (!field || !input) return;
   const clear = field.querySelector(".clear");
   function update() {
     field.classList.toggle("has-value", !!input.value);
     onInput(input.value);
   }
   input.addEventListener("input", update);
-  clear.addEventListener("click", () => {
-    input.value = "";
-    field.classList.remove("has-value");
-    onInput("");
-    input.focus();
-  });
+  if (clear) {
+    clear.addEventListener("click", () => {
+      input.value = "";
+      field.classList.remove("has-value");
+      onInput("");
+      input.focus();
+    });
+  }
   if (input.value) update();
 }
 
