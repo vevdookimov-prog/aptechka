@@ -58,18 +58,18 @@
   h1 {
     font-size: 28px;
     font-weight: 700;
-    margin: 4px 0 18px;
+    margin: 4px 0 4px;
     letter-spacing: -0.5px;
   }
   .subtitle {
     color: var(--text-soft);
     font-size: 14px;
-    margin: -12px 0 16px;
+    margin: 0 0 16px;
   }
 
   .field {
     position: relative;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .field input,
   .field textarea {
@@ -86,7 +86,7 @@
   .field input:focus,
   .field textarea:focus { background: var(--card); box-shadow: 0 0 0 2px var(--accent); }
   .field textarea {
-    min-height: 90px;
+    min-height: 84px;
     resize: none;
     padding-right: 16px;
     font-size: 16px;
@@ -94,17 +94,15 @@
   .field .icon {
     position: absolute;
     right: 14px;
-    top: 50%;
-    transform: translateY(-50%);
+    top: 18px;
     color: var(--text-faint);
     pointer-events: none;
   }
   .field .clear {
     position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 28px; height: 28px;
+    right: 10px;
+    top: 14px;
+    width: 26px; height: 26px;
     border-radius: 50%;
     background: var(--text-faint);
     color: var(--bg);
@@ -112,42 +110,43 @@
     align-items: center;
     justify-content: center;
     border: none;
-    font-size: 14px;
+    font-size: 12px;
     cursor: pointer;
+    padding: 0;
   }
   .field.has-value .clear { display: flex; }
   .field.has-value .icon { display: none; }
 
   .results {
-    margin-top: -6px;
     margin-bottom: 14px;
   }
   .result-card {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 12px 14px;
-    margin-bottom: 8px;
+    padding: 11px 14px;
+    margin-bottom: 6px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
   }
   .result-card.available { border-color: var(--success); background: rgba(52,199,89,0.08); }
-  .result-card.unavailable { border-color: var(--line); opacity: 0.85; }
+  .result-card.unavailable { opacity: 0.7; }
   .result-card .meta {
     flex: 1;
     min-width: 0;
   }
   .result-card .name {
     font-weight: 600;
+    font-size: 15px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .result-card .desc {
     color: var(--text-soft);
-    font-size: 13px;
+    font-size: 12.5px;
     margin-top: 2px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -159,11 +158,11 @@
     flex-shrink: 0;
     background: var(--success);
     color: #fff;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
-    padding: 4px 10px;
+    padding: 4px 9px;
     border-radius: 99px;
-    min-width: 56px;
+    min-width: 52px;
     text-align: center;
   }
   .qty-badge.zero { background: var(--text-faint); }
@@ -172,32 +171,33 @@
   .ai-card {
     background: var(--accent-soft);
     border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
-    font-size: 15px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 14.5px;
   }
   .ai-card .ai-label {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--accent);
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 6px;
   }
   .ai-card .ai-rec {
-    margin: 8px 0;
+    margin: 6px 0;
+    line-height: 1.45;
   }
   .ai-card .ai-rec strong { font-weight: 600; }
-  .ai-card .ai-empty { color: var(--text-soft); font-style: italic; }
+  .ai-card .ai-empty { color: var(--text-soft); font-style: italic; font-size: 13px; }
 
   .section-title {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin: 24px 0 10px;
+    margin: 22px 0 10px;
   }
   .section-title h2 {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 700;
     margin: 0;
     letter-spacing: -0.3px;
@@ -217,7 +217,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-bottom: 1px solid var(--line);
     gap: 10px;
   }
@@ -232,7 +232,7 @@
   }
   .inv-row .dose {
     color: var(--text-soft);
-    font-size: 13px;
+    font-size: 12.5px;
     margin-left: 6px;
   }
 
@@ -240,9 +240,18 @@
     position: fixed;
     bottom: 0; left: 0; right: 0;
     padding: 10px 16px calc(var(--safe-bot) + 10px);
-    background: linear-gradient(to top, var(--bg) 70%, transparent);
+    background: linear-gradient(to top, var(--bg) 70%, rgba(255,255,255,0));
     display: flex;
     gap: 10px;
+    z-index: 30;
+  }
+  @media (prefers-color-scheme: dark) {
+    .actions { background: linear-gradient(to top, var(--bg) 70%, rgba(0,0,0,0)); }
+  }
+  .actions-inner {
+    display: flex;
+    gap: 10px;
+    width: 100%;
     max-width: 560px;
     margin: 0 auto;
   }
@@ -265,31 +274,35 @@
   .btn-add { background: var(--accent); color: white; }
   .btn-remove { background: var(--bg-soft); color: var(--danger); border: 1px solid var(--line); }
 
-  .sheet-backdrop {
+  /* Modal: defaults to hidden via display:none; sheet animation handled via .show class */
+  .modal {
     position: fixed; inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 50;
+    z-index: 100;
     display: none;
+  }
+  .modal.show { display: block; }
+  .modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.5);
     opacity: 0;
     transition: opacity 0.2s;
   }
-  .sheet-backdrop.open { display: block; opacity: 1; }
+  .modal.show .modal-backdrop { opacity: 1; }
   .sheet {
-    position: fixed;
+    position: absolute;
     left: 0; right: 0; bottom: 0;
     background: var(--bg);
     border-radius: 16px 16px 0 0;
-    z-index: 60;
     transform: translateY(100%);
     transition: transform 0.25s ease-out;
-    padding: 8px 16px calc(var(--safe-bot) + 16px);
-    max-height: 85vh;
+    padding: 6px 16px calc(var(--safe-bot) + 16px);
+    max-height: 88vh;
     overflow-y: auto;
-    max-width: 560px;
-    margin: 0 auto;
+    -webkit-overflow-scrolling: touch;
   }
-  .sheet.open { transform: translateY(0); }
-  .sheet .grabber {
+  .modal.show .sheet { transform: translateY(0); }
+  .sheet-inner { max-width: 560px; margin: 0 auto; }
+  .grabber {
     width: 38px; height: 5px;
     background: var(--line);
     border-radius: 99px;
@@ -302,9 +315,10 @@
     letter-spacing: -0.3px;
   }
   .suggestions {
-    max-height: 320px;
+    max-height: 280px;
     overflow-y: auto;
     margin-top: 6px;
+    -webkit-overflow-scrolling: touch;
   }
   .sug-row {
     display: flex;
@@ -313,33 +327,42 @@
     padding: 12px 4px;
     border-bottom: 1px solid var(--line);
     cursor: pointer;
+    gap: 8px;
   }
   .sug-row:last-child { border-bottom: none; }
-  .sug-row .name { font-size: 16px; }
+  .sug-row .name {
+    font-size: 16px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .sug-row .tag {
     font-size: 11px;
     color: var(--text-soft);
     background: var(--bg-soft);
-    padding: 2px 8px;
+    padding: 3px 8px;
     border-radius: 99px;
+    flex-shrink: 0;
   }
   .sug-row .tag.new { background: var(--accent-soft); color: var(--accent); }
+  .sug-row .tag.have { background: rgba(52,199,89,0.16); color: var(--success); }
   .sug-empty {
     color: var(--text-soft);
     padding: 18px 4px;
     text-align: center;
     font-size: 14px;
   }
-  .sheet .field input { font-size: 16px; }
 
   .qty-controls {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-top: 14px;
+    margin-top: 16px;
   }
   .qty-controls button {
-    width: 36px; height: 36px;
+    width: 38px; height: 38px;
     border-radius: 50%;
     border: 1px solid var(--line);
     background: var(--bg-soft);
@@ -365,9 +388,18 @@
     font: inherit;
     font-weight: 600;
     font-size: 16px;
+    cursor: pointer;
   }
   .sheet .confirm.danger { background: var(--danger); }
   .sheet .confirm:disabled { opacity: 0.4; }
+  .sheet .selected-label {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    font-size: 14.5px;
+  }
+  .sheet .selected-label strong { font-weight: 600; }
 
   .disclaimer {
     font-size: 11px;
@@ -376,7 +408,6 @@
     margin: 20px 0 8px;
     line-height: 1.5;
   }
-
   .empty {
     text-align: center;
     color: var(--text-soft);
@@ -391,14 +422,14 @@
 <p class="subtitle">Поиск, советы и учёт лекарств</p>
 
 <div class="field" id="searchField">
-  <input id="searchInput" type="search" placeholder="Найти лекарство…" autocomplete="off" spellcheck="false" />
+  <input id="searchInput" type="search" placeholder="Найти лекарство, симптом, орган…" autocomplete="off" spellcheck="false" />
   <span class="icon">🔍</span>
   <button class="clear" type="button" aria-label="Clear">✕</button>
 </div>
 <div class="results" id="searchResults"></div>
 
 <div class="field" id="aiField">
-  <textarea id="aiInput" placeholder="Что болит? Опишите симптомы (например, болит горло и температура)…" autocomplete="off"></textarea>
+  <textarea id="aiInput" placeholder="Что болит? Опишите подробно (например, «болит горло и температура»)" autocomplete="off"></textarea>
 </div>
 <div class="ai-card" id="aiCard" style="display:none">
   <div class="ai-label">Совет</div>
@@ -414,180 +445,560 @@
 <p class="disclaimer">Это не медицинская консультация. При серьёзных симптомах обратитесь к врачу.</p>
 
 <div class="actions">
-  <button class="btn btn-add" id="btnAdd">+ Добавить</button>
-  <button class="btn btn-remove" id="btnRemove">− Убрать</button>
-</div>
-
-<div class="sheet-backdrop" id="sheetBackdrop"></div>
-
-<!-- ADD sheet -->
-<div class="sheet" id="addSheet">
-  <div class="grabber"></div>
-  <h3>Добавить лекарство</h3>
-  <div class="field" id="addField">
-    <input id="addInput" type="search" placeholder="Название…" autocomplete="off" spellcheck="false" />
-    <span class="icon">🔍</span>
-    <button class="clear" type="button" aria-label="Clear">✕</button>
-  </div>
-  <div class="suggestions" id="addSuggestions"></div>
-  <div id="addQtySection" style="display:none">
-    <div class="qty-controls">
-      <button id="addMinus">−</button>
-      <span id="addQty">1</span>
-      <button id="addPlus">+</button>
-    </div>
-    <button class="confirm" id="addConfirm">Добавить</button>
+  <div class="actions-inner">
+    <button class="btn btn-add" id="btnAdd">+ Добавить</button>
+    <button class="btn btn-remove" id="btnRemove">− Убрать</button>
   </div>
 </div>
 
-<!-- REMOVE sheet -->
-<div class="sheet" id="removeSheet">
-  <div class="grabber"></div>
-  <h3>Убрать из аптечки</h3>
-  <div class="field" id="removeField">
-    <input id="removeInput" type="search" placeholder="Что убрать…" autocomplete="off" spellcheck="false" />
-    <span class="icon">🔍</span>
-    <button class="clear" type="button" aria-label="Clear">✕</button>
-  </div>
-  <div class="suggestions" id="removeSuggestions"></div>
-  <div id="removeQtySection" style="display:none">
-    <div class="qty-controls">
-      <button id="removeMinus">−</button>
-      <span id="removeQty">1</span>
-      <button id="removePlus">+</button>
+<!-- ADD modal -->
+<div class="modal" id="addModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="grabber"></div>
+      <h3>Добавить лекарство</h3>
+      <div class="field" id="addField">
+        <input id="addInput" type="search" placeholder="Название (рус/англ)…" autocomplete="off" spellcheck="false" />
+        <span class="icon">🔍</span>
+        <button class="clear" type="button" aria-label="Clear">✕</button>
+      </div>
+      <div class="suggestions" id="addSuggestions"></div>
+      <div id="addQtySection" style="display:none">
+        <div class="selected-label" id="addSelectedLabel"></div>
+        <div class="qty-controls">
+          <button id="addMinus" type="button">−</button>
+          <span id="addQty">1</span>
+          <button id="addPlus" type="button">+</button>
+        </div>
+        <button class="confirm" id="addConfirm" type="button">Добавить</button>
+      </div>
     </div>
-    <button class="confirm danger" id="removeConfirm">Убрать</button>
+  </div>
+</div>
+
+<!-- REMOVE modal -->
+<div class="modal" id="removeModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="sheet">
+    <div class="sheet-inner">
+      <div class="grabber"></div>
+      <h3>Убрать из аптечки</h3>
+      <div class="field" id="removeField">
+        <input id="removeInput" type="search" placeholder="Что убрать…" autocomplete="off" spellcheck="false" />
+        <span class="icon">🔍</span>
+        <button class="clear" type="button" aria-label="Clear">✕</button>
+      </div>
+      <div class="suggestions" id="removeSuggestions"></div>
+      <div id="removeQtySection" style="display:none">
+        <div class="selected-label" id="removeSelectedLabel"></div>
+        <div class="qty-controls">
+          <button id="removeMinus" type="button">−</button>
+          <span id="removeQty">1</span>
+          <button id="removePlus" type="button">+</button>
+        </div>
+        <button class="confirm danger" id="removeConfirm" type="button">Убрать</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
+"use strict";
+
 /* ============================================================
-   Initial inventory — parsed from user's list with quantities
+   CATEGORY → SYNONYM dictionary (RU + EN)
+   Maps user query words to canonical medicine categories.
+   ============================================================ */
+const CATEGORY_TERMS = {
+  respiratory: ["lungs","lung","breath","breathe","breathing","airway","airways","respiratory","chest","wheeze","wheezing","shortness of breath",
+                "легкие","лёгкие","лёгкое","лёгких","легких","дыхание","дышать","дышу","грудь","грудная","грудной","одышка","хрипы","дыхательный","дыхательная"],
+  cough: ["cough","coughing","phlegm","mucus","sputum","chesty",
+          "кашель","кашлять","кашляю","мокрота","мокроту","откашливание","покашливание"],
+  cough_dry: ["dry cough","сухой кашель","сухой","надсадный"],
+  cough_wet: ["wet cough","productive cough","влажный кашель","мокрый кашель","продуктивный"],
+  throat: ["throat","sore throat","tonsil","tonsils","tonsillitis","laryngitis","strep","pharyngitis",
+           "горло","ангина","першит","першение","тонзиллит","ларингит","фарингит","миндалины","глотать","больно глотать"],
+  nose: ["nose","nasal","congestion","stuffy","runny nose","sinus","rhinitis","stuffed up","blocked nose",
+         "нос","носа","носу","насморк","заложенность","заложен","ринит","сопли","сопля","выделения из носа"],
+  ear: ["ear","ears","earache","ear pain","otitis","ear infection",
+        "ухо","уха","уши","ушная","отит","боль в ухе","ушах"],
+  eye: ["eye","eyes","conjunctivitis","pink eye","stye","eye infection","eye drops",
+        "глаз","глаза","глазам","конъюнктивит","ячмень","глазные"],
+  head: ["head","headache","migraine","head pain","temple",
+         "голова","голову","головы","головная боль","мигрень","болит голова","висок","виски"],
+  fever: ["fever","temperature","feverish","high temperature","hot","temp",
+          "жар","температура","температуры","лихорадка","жарко","горячий","температурит"],
+  pain_general: ["pain","ache","hurt","sore","aching","painful","hurts",
+                 "боль","болит","ноет","ноющая","больно","болезненно"],
+  pain_severe: ["severe pain","strong pain","intense pain","unbearable",
+                "сильная боль","острая боль","невыносимая","нестерпимая"],
+  toothache: ["tooth","teeth","toothache","dental","gum","gums",
+              "зуб","зубы","зубная боль","болит зуб","десна","дёсны","десны"],
+  body_ache: ["body ache","muscle ache","sore muscles","ломота","ломит","мышечная боль","ноют мышцы"],
+  back_pain: ["back","back pain","backache","lumbago","spine","спина","спине","поясница","поясницу","остеохондроз","радикулит"],
+  joint_pain: ["joint","joints","arthritis","knee","elbow","сустав","суставы","коленка","колено","локоть","артрит","артроз"],
+  inflammation: ["inflammation","swelling","swollen","inflamed","воспаление","воспалён","воспалена","опухло","отёк","отек","припухлость"],
+  antibiotic: ["antibiotic","antibiotics","bacterial","bacterial infection","strep","staph",
+               "антибиотик","антибиотики","бактериальная","бактерия","нагноение"],
+  antiviral: ["virus","viral","flu","influenza","antiviral",
+              "грипп","орви","орз","вирус","вирусная","противовирусное"],
+  antifungal: ["fungus","fungal","yeast","candida","thrush","yeast infection","athlete foot",
+               "грибок","грибковая","молочница","кандидоз","кандида"],
+  allergy: ["allergy","allergies","allergic","antihistamine","hay fever","hives","itch","itchy","itching","rash","urticaria","sneezing",
+            "аллергия","аллергический","аллергическая","зуд","чешется","крапивница","сенная лихорадка","антигистамин","чихание","чихаю"],
+  digestive: ["stomach","stomach ache","digestion","digestive","belly","abdominal","abdomen","gas","bloating","heartburn","indigestion","reflux","gastritis","upset stomach","tummy",
+              "желудок","желудке","желудка","живот","животе","живота","пищеварение","изжога","вздутие","газы","метеоризм","отрыжка","гастрит","рефлюкс"],
+  diarrhea: ["diarrhea","diarrhoea","loose stool","runs","watery stool",
+             "понос","диарея","жидкий стул","расстройство кишечника","расстройство желудка"],
+  constipation: ["constipation","constipated","can't poop","запор","запоры","не могу сходить"],
+  nausea: ["nausea","vomit","vomiting","sick","throw up","queasy","motion sickness",
+           "тошнота","рвота","тошнит","укачивание","укачивает","блюёт","блюет"],
+  poisoning: ["poisoning","food poisoning","toxin","detox","detoxification",
+              "отравление","отравился","отравилась","детокс","токсины"],
+  liver: ["liver","gallbladder","bile","gallstones","hepatic",
+          "печень","печени","желчь","желчный","печёночный","печеночный"],
+  skin: ["skin","rash","wound","cut","burn","eczema","dermatitis","psoriasis","scrape","scratch","blister","irritation","dry skin",
+         "кожа","кожи","сыпь","рана","ранка","ожог","экзема","дерматит","псориаз","порез","царапина","раздражение","сухая кожа"],
+  antiseptic: ["antiseptic","disinfect","disinfectant","sanitize",
+               "антисептик","дезинфекция","обеззараживание","обработать"],
+  urinary: ["urine","urinary","cystitis","bladder","uti","painful urination","frequent urination",
+            "мочевой","цистит","моча","мочи","больно писать","часто бегаю","пузырь","пузыря"],
+  vaginal: ["vaginal","vagina","discharge","yeast infection",
+            "вагинальный","влагалище","выделения","зуд внизу"],
+  gynecological: ["gynecological","gynecology","gyno","cycle","menstrual","menstruation","period","periods","cramps","pms",
+                  "гинеколог","гинекология","цикл","месячные","менструация","пмс","менструальные","предменструальный"],
+  contraceptive: ["contraceptive","contraception","birth control","pill","ocp",
+                  "контрацепция","противозачаточные","ок","оральный контрацептив","предохранение"],
+  pregnancy_test: ["pregnancy test","pregnancy","тест на беременность","беременность"],
+  ovulation_test: ["ovulation","ovulation test","овуляция","тест на овуляцию","зачатие"],
+  bleeding: ["bleeding","nosebleed","heavy bleeding","heavy period","hemostatic",
+             "кровотечение","носовое кровотечение","кровь из носа","обильные","кровит"],
+  spasm: ["spasm","cramp","cramps","colic","muscle cramp","stomach cramp",
+          "спазм","спазмы","колика","колики","схватка","судорога","судороги","свело"],
+  nervous: ["stress","stressed","anxiety","anxious","sleep","insomnia","calm","relaxing","sedative","panic","nervous","worried",
+            "стресс","тревога","тревожность","бессонница","нервы","нервничаю","успокоительное","сон","заснуть","волнуюсь","паника","нервная"],
+  depression: ["depression","mood","sad","depressed","low mood",
+               "депрессия","настроение","грустно","плохое настроение"],
+  immune: ["immune","immunity","immune system","cold prevention","weak immune",
+           "иммунитет","иммунный","профилактика","укрепление","ослабленный иммунитет"],
+  vitamin: ["vitamin","vitamins","supplement","mineral",
+            "витамин","витамины","добавка","бад","минерал","минералы"],
+  magnesium: ["magnesium","magnesium deficiency",
+              "магний","магния"],
+  asthma: ["asthma","wheezing","inhaler","asthma attack",
+           "астма","ингалятор","свистящее дыхание","удушье","приступ астмы"],
+  bronchitis: ["bronchitis","bronchial","bronchi","bronchial infection","croup",
+               "бронхит","бронхиальный","бронхи","бронхов","ларингит"],
+  sinusitis: ["sinusitis","sinus infection","sinus","frontal sinus",
+              "синусит","гайморит","пазухи","фронтит"],
+  herpes: ["herpes","cold sore","cold sores","fever blister","lip blister","hsv",
+           "герпес","простуда на губах","пузырьки на губе"],
+  cardiovascular: ["heart","cardio","cardiac","palpitation","palpitations","arrhythmia",
+                   "сердце","сердечный","кардио","сердцебиение","аритмия"],
+  blood_pressure_high: ["high blood pressure","hypertension","high bp",
+                        "давление","гипертония","высокое давление","повышенное давление"],
+  blood_pressure_low: ["low blood pressure","hypotension","low bp",
+                       "пониженное давление","гипотония","низкое давление"],
+  cold_flu: ["cold","common cold","cold and flu","flu","sick","unwell","grippe",
+             "простуда","орви","орз","заболел","заболела","недомогание","температура и насморк"],
+  hand_care: ["hand cream","hands","cracked hands",
+              "крем для рук","руки","сухие руки","трещины на руках"],
+  body_lotion: ["lotion","body cream","moisturizer","moisturiser",
+                "лосьон","увлажняющий","для тела","увлажнение"],
+  pediatric: ["child","children","kid","kids","baby","infant","toddler",
+              "ребёнок","ребенок","дети","детям","детский","малыш","младенец","грудничок"],
+  decongestant: ["decongestant","stuffy nose","blocked nose","clear nose",
+                 "от заложенности","деконгестант","пробить нос"],
+  hemorrhoids: ["hemorrhoids","piles","геморрой"],
+  motion_sickness: ["motion sickness","seasick","car sick","укачивание","морская болезнь"],
+};
+
+/* ============================================================
+   Initial inventory — parsed from your list, with cats + tags
    ============================================================ */
 const INITIAL_INVENTORY = [
-  { name: "Лазолван Макс", nameEn: "Lazolvan Max", qty: 1, desc: "Амброксол — отхаркивающее, при влажном кашле.", tags: ["кашель","влажный кашель","мокрота","бронхит","cough","wet cough","phlegm","bronchitis"] },
-  { name: "Монурал", nameEn: "Monural", dose: "3г", qty: 1, desc: "Фосфомицин — антибиотик при цистите (одна доза).", tags: ["цистит","инфекция мочевыводящих","больно писать","UTI","cystitis","bladder infection","urinary tract infection"] },
-  { name: "Зинат", nameEn: "Zinnat", dose: "500мг", qty: 1, desc: "Цефуроксим — антибиотик при бактериальных инфекциях ЛОР и дыхательных путей.", tags: ["антибиотик","ангина","бронхит","отит","синусит","antibiotic","sore throat","sinusitis","tonsillitis"] },
-  { name: "Ципролет", nameEn: "Ciprolet", qty: 2, desc: "Ципрофлоксацин — антибиотик широкого спектра.", tags: ["антибиотик","инфекция","цистит","понос с температурой","antibiotic","UTI","bacterial infection"] },
-  { name: "ФЛУифорт", nameEn: "Fluifort", qty: 2, desc: "Карбоцистеин — разжижает мокроту при кашле.", tags: ["кашель","мокрота","бронхит","cough","phlegm","mucus"] },
-  { name: "Ovulation test", nameEn: "Ovulation test", qty: 1, desc: "Тест на овуляцию.", tags: ["овуляция","ovulation","fertility","зачатие"] },
-  { name: "Назонекс", nameEn: "Nasonex", qty: 3, desc: "Мометазон — спрей при аллергическом рините и заложенности.", tags: ["аллергия","заложенность носа","насморк","ринит","сенная лихорадка","allergy","nasal congestion","hay fever","rhinitis"] },
-  { name: "Сумамед", nameEn: "Sumamed", qty: 2, desc: "Азитромицин — антибиотик 3-дневный курс.", tags: ["антибиотик","ангина","бронхит","пневмония","antibiotic","sore throat","bronchitis"] },
-  { name: "Азитромицин-акрихин", nameEn: "Azithromycin", qty: 1, desc: "Азитромицин — антибиотик.", tags: ["антибиотик","ангина","бронхит","antibiotic"] },
-  { name: "Клацид", nameEn: "Klacid", qty: 3, desc: "Кларитромицин — антибиотик при ЛОР и респираторных инфекциях.", tags: ["антибиотик","ангина","синусит","бронхит","antibiotic","sinusitis"] },
-  { name: "Logest", nameEn: "Logest", qty: 3, desc: "Оральный контрацептив.", tags: ["контрацепция","ОК","противозачаточные","contraceptive","birth control"] },
-  { name: "Ренальгин", nameEn: "Renalgan", qty: 2, desc: "Спазмолитик + анальгетик, при почечной/желудочной колике.", tags: ["боль","спазм","почечная колика","живот болит","kidney pain","cramp","abdominal pain"] },
-  { name: "Ascorutin", nameEn: "Ascorutin", qty: 1, desc: "Витамин C + рутин — укрепляет сосуды, при простуде.", tags: ["витамин","иммунитет","сосуды","носовое кровотечение","vitamin C","immunity"] },
-  { name: "Респеро Миртол", nameEn: "Respero Myrtol", qty: 3, desc: "Миртол — при бронхите, синусите, кашле.", tags: ["кашель","бронхит","синусит","cough","bronchitis","sinusitis"] },
-  { name: "Етамзилат-КВ", nameEn: "Etamsylate", qty: 1, desc: "Останавливает кровотечения (носовые, обильные месячные).", tags: ["кровотечение","носовое кровотечение","обильные месячные","bleeding","heavy period","nosebleed"] },
-  { name: "Макмирор", nameEn: "Macmiror", qty: 2, desc: "Нифурател — при кишечных и вагинальных инфекциях.", tags: ["вагинальная инфекция","молочница","кишечная инфекция","лямблии","vaginal infection","giardiasis"] },
-  { name: "Целиста", nameEn: "Celesta", qty: 1, desc: "Эсциталопрам — антидепрессант (по назначению врача).", tags: ["депрессия","тревога","антидепрессант","depression","anxiety"] },
-  { name: "Echinaforce", nameEn: "Echinaforce", qty: 1, desc: "Эхинацея — поддержка иммунитета при простуде.", tags: ["иммунитет","простуда","ОРВИ","cold","immunity","flu prevention"] },
-  { name: "Флуконазол", nameEn: "Fluconazole", qty: 3, desc: "Противогрибковое, при молочнице.", tags: ["молочница","грибок","кандидоз","yeast infection","candida","thrush"] },
-  { name: "Бактробан", nameEn: "Bactroban", qty: 1, desc: "Мупироцин — мазь от бактериальных инфекций кожи.", tags: ["рана","инфекция кожи","ячмень","skin infection","wound","impetigo"] },
-  { name: "Зиртек", nameEn: "Zyrtec", qty: 1, desc: "Цетиризин — антигистаминное от аллергии.", tags: ["аллергия","зуд","крапивница","сенная лихорадка","allergy","itching","hives","hay fever"] },
-  { name: "Hasco sept", nameEn: "Hasco-sept", qty: 1, desc: "Антисептик для горла (леденцы/спрей).", tags: ["боль в горле","ангина","sore throat","throat lozenge"] },
-  { name: "Полидекса", nameEn: "Polydexa", qty: 1, desc: "Капли/спрей при гнойном насморке или отите.", tags: ["гнойный насморк","отит","синусит","sinusitis","otitis"] },
-  { name: "Кремген", nameEn: "Cremgen", qty: 1, desc: "Гентамицин + бетаметазон — мазь при воспалении кожи с инфекцией.", tags: ["сыпь","экзема","инфекция кожи","skin rash","eczema","skin infection"] },
-  { name: "Бепантен", nameEn: "Bepanthen", qty: 1, desc: "Декспантенол — заживляет кожу, при ожогах и трещинах.", tags: ["рана","ожог","сухая кожа","опрелости","wound healing","burn","diaper rash"] },
-  { name: "DayQuil / NyQuil", nameEn: "DayQuil NyQuil", qty: 1, desc: "Комбинированное средство от простуды (день/ночь).", tags: ["простуда","грипп","заложенность","cold","flu","congestion"] },
-  { name: "Зиннат", nameEn: "Zinnat", qty: 1, desc: "Цефуроксим — антибиотик (то же, что и Зинат).", tags: ["антибиотик","ангина","бронхит","отит","antibiotic","sore throat"] },
-  { name: "Нурофен сироп", nameEn: "Nurofen syrup", qty: 1, desc: "Ибупрофен — жаропонижающее и обезболивающее (для детей/взрослых).", tags: ["температура","жар","боль","детям","fever","pain","ibuprofen"] },
-  { name: "Активированный уголь", nameEn: "Activated charcoal", qty: 1, desc: "Сорбент — при отравлениях, вздутии.", tags: ["отравление","диарея","вздутие","poisoning","diarrhea","bloating"] },
-  { name: "Нормоменс", nameEn: "Normomens", qty: 1, desc: "Поддержка при нарушениях менструального цикла.", tags: ["менструация","цикл","ПМС","menstrual","period","PMS"] },
-  { name: "Липофарм", nameEn: "Lipofarm", qty: 2, desc: "Добавка для контроля холестерина/липидов.", tags: ["холестерин","липиды","cholesterol"] },
-  { name: "Vapo Rub", nameEn: "Vicks VapoRub", qty: 2, desc: "Мазь с ментолом/эвкалиптом, при простуде и заложенности.", tags: ["простуда","заложенность","кашель","cold","congestion","cough","menthol"] },
-  { name: "Crema de manos", nameEn: "Hand cream", qty: 1, desc: "Крем для рук.", tags: ["сухая кожа","руки","dry hands","hand cream","moisturizer"] },
-  { name: "Реалтрис", nameEn: "Realtris", qty: 1, desc: "Левоцетиризин — антигистаминное от аллергии.", tags: ["аллергия","сенная лихорадка","allergy","hay fever","antihistamine"] },
-  { name: "Аквамарис", nameEn: "Aqua Maris", qty: 2, desc: "Морская вода — промывает нос при насморке и сухости.", tags: ["насморк","заложенность","сухой нос","nasal spray","saline","congestion"] },
-  { name: "Лазолван Рино", nameEn: "Lazolvan Rino", qty: 1, desc: "Спрей-деконгестант от заложенности носа.", tags: ["заложенность носа","насморк","nasal congestion","decongestant"] },
-  { name: "Отипакс", nameEn: "Otipax", qty: 1, desc: "Ушные капли при отите (боль в ухе).", tags: ["боль в ухе","отит","ear pain","otitis"] },
-  { name: "Валерьянка", nameEn: "Valerian", qty: 1, desc: "Успокоительное, помогает уснуть.", tags: ["стресс","бессонница","нервы","valerian","sleep","anxiety","calm"] },
-  { name: "Гленцет Едванс", nameEn: "Glenset Advance", qty: 1, desc: "Левоцетиризин + монтелукаст — при сильной аллергии и астме.", tags: ["аллергия","астма","сенная лихорадка","allergy","asthma","hay fever"] },
-  { name: "Синекод", nameEn: "Sinecod", qty: 1, desc: "Бутамират — подавляет сухой кашель.", tags: ["сухой кашель","dry cough","cough suppressant"] },
-  { name: "Сульфацил натрия", nameEn: "Sulfacyl sodium", qty: 1, desc: "Глазные капли при бактериальных инфекциях глаз.", tags: ["конъюнктивит","инфекция глаз","ячмень","eye infection","conjunctivitis","pink eye"] },
-  { name: "Церукал", nameEn: "Cerucal", qty: 1, desc: "Метоклопрамид — от тошноты и рвоты.", tags: ["тошнота","рвота","nausea","vomiting","anti-emetic"] },
-  { name: "Магний", nameEn: "Magnesium", qty: 1, desc: "Магний — при судорогах, нервозности, спазмах.", tags: ["судороги","магний","нервы","magnesium","cramps","leg cramps"] },
-  { name: "Zovirax", nameEn: "Zovirax", qty: 1, desc: "Ацикловир — крем от герпеса (простуда на губах).", tags: ["герпес","простуда на губах","cold sore","herpes","acyclovir"] },
-  { name: "Ритримин", nameEn: "Ritrimin", qty: 99, desc: "Запас лекарства (по назначению).", tags: ["по рецепту"] },
-  { name: "Фильтрум-СТИ", nameEn: "Filtrum-STI", dose: "400мг", qty: 1, desc: "Сорбент при отравлениях, диарее, аллергии.", tags: ["отравление","диарея","аллергия","poisoning","diarrhea","detox"] },
-  { name: "Metaviva", nameEn: "Metaviva", qty: 1, desc: "Витаминно-минеральный комплекс.", tags: ["витамины","добавка","vitamins","supplement"] },
-  { name: "Зоостерин Ультра", nameEn: "Zoosterin Ultra", qty: 1, desc: "Сорбент-детокс, при отравлениях и аллергии.", tags: ["отравление","детокс","аллергия","poisoning","detox"] },
-  { name: "Аугментин", nameEn: "Augmentin", dose: "875мг", qty: 1, desc: "Амоксициллин + клавуланат — антибиотик широкого спектра.", tags: ["антибиотик","ангина","синусит","инфекция","antibiotic","sinusitis","sore throat"] },
-  { name: "Sudafed", nameEn: "Sudafed", qty: 1, desc: "Псевдоэфедрин — деконгестант, снимает заложенность носа.", tags: ["заложенность носа","простуда","nasal congestion","decongestant","cold"] },
-  { name: "Цитрамол", nameEn: "Citramol", qty: 1, desc: "Парацетамол + кофеин — от головной боли.", tags: ["головная боль","мигрень","headache","migraine"] },
-  { name: "Ергоферон", nameEn: "Ergoferon", qty: 1, desc: "Противовирусное при ОРВИ и гриппе.", tags: ["простуда","грипп","ОРВИ","cold","flu","viral infection"] },
-  { name: "Пентальгин", nameEn: "Pentalgin", qty: 1, desc: "Комбинированное обезболивающее.", tags: ["боль","головная боль","зубная боль","pain","headache","toothache"] },
-  { name: "Но-шпа", nameEn: "No-Spa", qty: 2, desc: "Дротаверин — спазмолитик, при болях в животе и месячных.", tags: ["спазм","живот болит","месячные","cramp","abdominal pain","period pain"] },
-  { name: "Найз", nameEn: "Nise", qty: 1, desc: "Нимесулид — обезболивающее и противовоспалительное.", tags: ["боль","воспаление","зубная боль","pain","inflammation","toothache"] },
-  { name: "Ибупрофен", nameEn: "Ibuprofen", qty: 1, desc: "Жаропонижающее и обезболивающее.", tags: ["температура","боль","воспаление","fever","pain","inflammation"] },
-  { name: "Тамифлю", nameEn: "Tamiflu", qty: 1, desc: "Осельтамивир — противовирусное при гриппе.", tags: ["грипп","flu","influenza","antiviral"] },
-  { name: "Амбробене", nameEn: "Ambrobene", qty: 1, desc: "Амброксол — отхаркивающее.", tags: ["кашель","мокрота","cough","phlegm"] },
-  { name: "Амброксол", nameEn: "Ambroxol", qty: 1, desc: "Отхаркивающее при влажном кашле.", tags: ["кашель","мокрота","cough","phlegm"] },
-  { name: "Спазмалгол", nameEn: "Spazmalgol", qty: 1, desc: "Спазмолитик-анальгетик.", tags: ["спазм","боль","cramp","pain"] },
-  { name: "ОКИ", nameEn: "OKI", qty: 1, desc: "Кетопрофен — полоскание при боли в горле.", tags: ["боль в горле","ангина","sore throat","throat pain"] },
-  { name: "Cambogestic Pain Relief", nameEn: "Cambogestic", qty: 1, desc: "Обезболивающее.", tags: ["боль","pain"] },
-  { name: "Хофитол", nameEn: "Hofitol", qty: 1, desc: "Экстракт артишока — для печени и пищеварения.", tags: ["печень","пищеварение","тошнота","liver","digestion"] },
-  { name: "Азитромицин Вертекс", nameEn: "Azithromycin Vertex", qty: 1, desc: "Азитромицин — антибиотик.", tags: ["антибиотик","ангина","antibiotic"] },
-  { name: "Бронхо-мунал", nameEn: "Broncho-Munal", qty: 1, desc: "Иммуностимулятор для профилактики ЛОР-инфекций.", tags: ["иммунитет","профилактика","immune booster"] },
-  { name: "Цетрин", nameEn: "Cetrin", qty: 1, desc: "Цетиризин — антигистаминное.", tags: ["аллергия","зуд","allergy","antihistamine"] },
-  { name: "Энтерофурил", nameEn: "Enterofuril", qty: 1, desc: "Нифуроксазид — при кишечных инфекциях и диарее.", tags: ["диарея","понос","кишечная инфекция","diarrhea","gastroenteritis"] },
-  { name: "Пульмикорт", nameEn: "Pulmicort", qty: 1, desc: "Будесонид — ингаляции при бронхите и астме.", tags: ["астма","бронхит","ларингит","свистящее дыхание","asthma","wheezing","croup"] },
-  { name: "Hexanova", nameEn: "Hexanova", qty: 1, desc: "Антисептик/добавка.", tags: ["антисептик","antiseptic"] },
-  { name: "Смекта", nameEn: "Smecta", qty: 1, desc: "Сорбент при диарее, изжоге.", tags: ["диарея","изжога","понос","diarrhea","heartburn"] },
-  { name: "Hayfever Allergy Relief", nameEn: "Hayfever Allergy Relief", qty: 1, desc: "От сезонной аллергии.", tags: ["аллергия","сенная лихорадка","hay fever","seasonal allergy"] },
-  { name: "Кеторолак", nameEn: "Ketorolac", qty: 1, desc: "Сильное обезболивающее (зубная, послеоперационная боль).", tags: ["сильная боль","зубная боль","severe pain","toothache"] },
+  { name: "Лазолван Макс", nameEn: "Lazolvan Max", qty: 1,
+    desc: "Амброксол — отхаркивающее, разжижает мокроту при влажном кашле и бронхите.",
+    cats: ["respiratory","cough","cough_wet","bronchitis"], tags: ["амброксол","ambroxol"] },
+  { name: "Монурал", nameEn: "Monural", dose: "3г", qty: 1,
+    desc: "Фосфомицин — антибиотик одной дозой при цистите.",
+    cats: ["urinary","antibiotic"], tags: ["фосфомицин","fosfomycin","цистит","UTI"] },
+  { name: "Зинат", nameEn: "Zinnat", dose: "500мг", qty: 1,
+    desc: "Цефуроксим — антибиотик при ЛОР и дыхательных инфекциях.",
+    cats: ["antibiotic","throat","sinusitis","ear","bronchitis","respiratory"], tags: ["цефуроксим","cefuroxime"] },
+  { name: "Ципролет", nameEn: "Ciprolet", qty: 2,
+    desc: "Ципрофлоксацин — антибиотик широкого спектра.",
+    cats: ["antibiotic","urinary","digestive"], tags: ["ципрофлоксацин","ciprofloxacin"] },
+  { name: "ФЛУифорт", nameEn: "Fluifort", qty: 2,
+    desc: "Карбоцистеин — разжижает мокроту при кашле и бронхите.",
+    cats: ["respiratory","cough","cough_wet","bronchitis"], tags: ["карбоцистеин","carbocisteine"] },
+  { name: "Ovulation test", nameEn: "Ovulation test", qty: 1,
+    desc: "Тест на овуляцию для планирования беременности.",
+    cats: ["ovulation_test"], tags: ["тест","зачатие","fertility"] },
+  { name: "Назонекс", nameEn: "Nasonex", qty: 3,
+    desc: "Мометазон — гормональный спрей при аллергическом рините и хронической заложенности.",
+    cats: ["nose","allergy","sinusitis","decongestant","respiratory"], tags: ["мометазон","mometasone","спрей"] },
+  { name: "Сумамед", nameEn: "Sumamed", qty: 2,
+    desc: "Азитромицин — антибиотик короткого курса (обычно 3 дня).",
+    cats: ["antibiotic","throat","respiratory","bronchitis","sinusitis"], tags: ["азитромицин","azithromycin"] },
+  { name: "Азитромицин-акрихин", nameEn: "Azithromycin Akrikhin", qty: 1,
+    desc: "Азитромицин — антибиотик-аналог Сумамеда.",
+    cats: ["antibiotic","throat","respiratory","bronchitis"], tags: ["азитромицин","azithromycin"] },
+  { name: "Клацид", nameEn: "Klacid", qty: 3,
+    desc: "Кларитромицин — антибиотик при ЛОР и респираторных инфекциях.",
+    cats: ["antibiotic","throat","sinusitis","bronchitis","respiratory"], tags: ["кларитромицин","clarithromycin"] },
+  { name: "Logest", nameEn: "Logest", qty: 3,
+    desc: "Низкодозированный оральный контрацептив.",
+    cats: ["contraceptive","gynecological"], tags: ["противозачаточные","ОК","birth control"] },
+  { name: "Ренальгин", nameEn: "Renalgan", qty: 2,
+    desc: "Метамизол + спазмолитик — при почечной колике и спастических болях.",
+    cats: ["pain_general","spasm","urinary"], tags: ["метамизол","анальгин","спазмолитик"] },
+  { name: "Ascorutin", nameEn: "Ascorutin", qty: 1,
+    desc: "Витамин C + рутин — укрепляет сосуды, помогает при носовых кровотечениях.",
+    cats: ["vitamin","bleeding","immune"], tags: ["витамин С","рутин","vitamin c","ascorbic acid","rutin"] },
+  { name: "Респеро Миртол", nameEn: "Respero Myrtol", qty: 3,
+    desc: "Эфирные масла миртола — при бронхите, синусите, кашле.",
+    cats: ["respiratory","cough","bronchitis","sinusitis"], tags: ["миртол","myrtol"] },
+  { name: "Етамзилат-КВ", nameEn: "Etamsylate", qty: 1,
+    desc: "Останавливает кровотечения — носовые, обильные месячные.",
+    cats: ["bleeding","gynecological"], tags: ["этамзилат","etamsylate","дицинон"] },
+  { name: "Макмирор", nameEn: "Macmiror", qty: 2,
+    desc: "Нифурател — при кишечных и вагинальных инфекциях.",
+    cats: ["antibiotic","vaginal","digestive","antifungal"], tags: ["нифурател","nifuratel"] },
+  { name: "Целиста", nameEn: "Celesta", qty: 1,
+    desc: "Эсциталопрам — антидепрессант (строго по назначению врача).",
+    cats: ["depression","nervous"], tags: ["эсциталопрам","escitalopram","антидепрессант"] },
+  { name: "Echinaforce", nameEn: "Echinaforce", qty: 1,
+    desc: "Эхинацея — поддержка иммунитета и профилактика простуды.",
+    cats: ["immune","cold_flu"], tags: ["эхинацея","echinacea"] },
+  { name: "Флуконазол", nameEn: "Fluconazole", qty: 3,
+    desc: "Противогрибковое — при молочнице и кандидозе.",
+    cats: ["antifungal","vaginal"], tags: ["флуконазол","fluconazole","дифлюкан"] },
+  { name: "Бактробан", nameEn: "Bactroban", qty: 1,
+    desc: "Мупироцин — мазь от бактериальных инфекций кожи.",
+    cats: ["skin","antibiotic","antiseptic"], tags: ["мупироцин","mupirocin","рана","импетиго"] },
+  { name: "Зиртек", nameEn: "Zyrtec", qty: 1,
+    desc: "Цетиризин — антигистаминное при аллергии, зуде, крапивнице.",
+    cats: ["allergy"], tags: ["цетиризин","cetirizine"] },
+  { name: "Hasco Sept", nameEn: "Hasco-Sept", qty: 1,
+    desc: "Антисептик-леденцы/спрей для горла.",
+    cats: ["throat","antiseptic"], tags: ["леденцы","спрей","sore throat"] },
+  { name: "Полидекса", nameEn: "Polydexa", qty: 1,
+    desc: "Спрей с антибиотиком и стероидом при гнойном насморке и отите.",
+    cats: ["nose","ear","sinusitis","antibiotic"], tags: ["полидекс","полимиксин","дексаметазон","неомицин"] },
+  { name: "Кремген", nameEn: "Cremgen", qty: 1,
+    desc: "Гентамицин + бетаметазон — мазь при воспалении кожи с инфекцией.",
+    cats: ["skin","antibiotic","inflammation"], tags: ["гентамицин","бетаметазон","сыпь","экзема"] },
+  { name: "Бепантен", nameEn: "Bepanthen", qty: 1,
+    desc: "Декспантенол — заживляет кожу, при ожогах, трещинах, опрелостях.",
+    cats: ["skin","pediatric"], tags: ["декспантенол","dexpanthenol","ожог","трещины","опрелости"] },
+  { name: "DayQuil / NyQuil", nameEn: "DayQuil NyQuil", qty: 1,
+    desc: "Комбинированное средство от симптомов простуды (день и ночь).",
+    cats: ["cold_flu","fever","pain_general","nose","decongestant"], tags: ["dayquil","nyquil","cold","flu"] },
+  { name: "Зиннат", nameEn: "Zinnat", qty: 1,
+    desc: "Цефуроксим — антибиотик (то же действующее вещество, что и Зинат).",
+    cats: ["antibiotic","throat","sinusitis","ear","bronchitis","respiratory"], tags: ["цефуроксим","cefuroxime"] },
+  { name: "Нурофен сироп", nameEn: "Nurofen syrup", qty: 1,
+    desc: "Ибупрофен в сиропе — жаропонижающее и обезболивающее, удобно для детей.",
+    cats: ["fever","pain_general","pediatric","inflammation"], tags: ["ибупрофен","ibuprofen","сироп"] },
+  { name: "Активированный уголь", nameEn: "Activated charcoal", qty: 1,
+    desc: "Сорбент — при отравлениях, вздутии, диарее.",
+    cats: ["poisoning","digestive","diarrhea"], tags: ["уголь","сорбент","charcoal"] },
+  { name: "Нормоменс", nameEn: "Normomens", qty: 1,
+    desc: "Растительный комплекс при нарушениях менструального цикла.",
+    cats: ["gynecological"], tags: ["нормоменс","цикл","ПМС"] },
+  { name: "Липофарм", nameEn: "Lipofarm", qty: 2,
+    desc: "Добавка для контроля холестерина и липидов крови.",
+    cats: ["vitamin"], tags: ["липиды","холестерин","cholesterol"] },
+  { name: "Vapo Rub", nameEn: "Vicks VapoRub", qty: 2,
+    desc: "Мазь с ментолом и эвкалиптом — при простуде, заложенности, кашле.",
+    cats: ["cold_flu","cough","nose","decongestant","respiratory"], tags: ["vicks","ментол","эвкалипт","menthol"] },
+  { name: "Crema de manos", nameEn: "Hand cream", qty: 1,
+    desc: "Крем для рук — увлажняет сухую кожу.",
+    cats: ["hand_care","skin"], tags: ["крем","руки","увлажнение"] },
+  { name: "Реалтрис", nameEn: "Realtris", qty: 1,
+    desc: "Левоцетиризин — антигистаминное при аллергии.",
+    cats: ["allergy"], tags: ["левоцетиризин","levocetirizine"] },
+  { name: "Аквамарис", nameEn: "Aqua Maris", qty: 2,
+    desc: "Морская вода — промывание носа при насморке и сухости.",
+    cats: ["nose","decongestant","pediatric"], tags: ["морская вода","saline","aquamaris"] },
+  { name: "Лазолван Рино", nameEn: "Lazolvan Rino", qty: 1,
+    desc: "Спрей-деконгестант — снимает заложенность носа.",
+    cats: ["nose","decongestant"], tags: ["лазолван","трамазолин","tramazoline"] },
+  { name: "Отипакс", nameEn: "Otipax", qty: 1,
+    desc: "Ушные капли — обезболивают при отите.",
+    cats: ["ear","pain_general"], tags: ["лидокаин","феназон","ушные капли"] },
+  { name: "Валерьянка", nameEn: "Valerian", qty: 1,
+    desc: "Валериана — успокоительное, помогает уснуть.",
+    cats: ["nervous"], tags: ["валериана","valerian","sleep"] },
+  { name: "Гленцет Едванс", nameEn: "Glenset Advance", qty: 1,
+    desc: "Левоцетиризин + монтелукаст — при сильной аллергии и бронхиальной астме.",
+    cats: ["allergy","asthma"], tags: ["левоцетиризин","монтелукаст","montelukast"] },
+  { name: "Синекод", nameEn: "Sinecod", qty: 1,
+    desc: "Бутамират — подавляет сухой непродуктивный кашель.",
+    cats: ["cough","cough_dry","respiratory"], tags: ["бутамират","butamirate"] },
+  { name: "Сульфацил натрия", nameEn: "Sulfacyl sodium", qty: 1,
+    desc: "Глазные капли — при конъюнктивите и бактериальных инфекциях глаза.",
+    cats: ["eye","antibiotic","antiseptic"], tags: ["сульфацетамид","sulfacetamide","альбуцид"] },
+  { name: "Церукал", nameEn: "Cerucal", qty: 1,
+    desc: "Метоклопрамид — от тошноты и рвоты.",
+    cats: ["nausea","digestive"], tags: ["метоклопрамид","metoclopramide"] },
+  { name: "Магний", nameEn: "Magnesium", qty: 1,
+    desc: "Магний — при судорогах, нервозности, мышечных спазмах.",
+    cats: ["magnesium","vitamin","nervous","spasm"], tags: ["магний","magnesium","mag b6"] },
+  { name: "Zovirax", nameEn: "Zovirax", qty: 1,
+    desc: "Ацикловир — крем от герпеса и простуды на губах.",
+    cats: ["herpes","skin"], tags: ["ацикловир","acyclovir"] },
+  { name: "Ритримин", nameEn: "Ritrimin", qty: 99,
+    desc: "Запас лекарства (использовать по назначению врача).",
+    cats: [], tags: [] },
+  { name: "Фильтрум-СТИ", nameEn: "Filtrum-STI", dose: "400мг", qty: 1,
+    desc: "Сорбент при отравлениях, диарее, пищевой аллергии.",
+    cats: ["poisoning","digestive","diarrhea","allergy"], tags: ["сорбент","лигнин","детокс"] },
+  { name: "Metaviva", nameEn: "Metaviva", qty: 1,
+    desc: "Витаминно-минеральная добавка.",
+    cats: ["vitamin"], tags: ["добавка","supplement"] },
+  { name: "Зоостерин Ультра", nameEn: "Zoosterin Ultra", qty: 1,
+    desc: "Сорбент-детокс при отравлениях, кишечных инфекциях, аллергии.",
+    cats: ["poisoning","digestive","diarrhea","allergy"], tags: ["сорбент","детокс"] },
+  { name: "Аугментин", nameEn: "Augmentin", dose: "875мг", qty: 1,
+    desc: "Амоксициллин + клавуланат — антибиотик широкого спектра.",
+    cats: ["antibiotic","throat","sinusitis","respiratory","bronchitis"], tags: ["амоксициллин","клавуланат","amoxiclav"] },
+  { name: "Sudafed", nameEn: "Sudafed", qty: 1,
+    desc: "Псевдоэфедрин — деконгестант, снимает заложенность носа.",
+    cats: ["nose","decongestant","cold_flu"], tags: ["псевдоэфедрин","pseudoephedrine"] },
+  { name: "Цитрамол", nameEn: "Citramol", qty: 1,
+    desc: "Парацетамол + кофеин — при головной боли и мигрени.",
+    cats: ["pain_general","head","fever"], tags: ["цитрамон","парацетамол","кофеин","headache"] },
+  { name: "Ергоферон", nameEn: "Ergoferon", qty: 1,
+    desc: "Противовирусное при ОРВИ и гриппе.",
+    cats: ["antiviral","cold_flu","immune"], tags: ["эргоферон","ergoferon"] },
+  { name: "Пентальгин", nameEn: "Pentalgin", qty: 1,
+    desc: "Комбинированный анальгетик — при головной, зубной, мышечной боли.",
+    cats: ["pain_general","head","toothache","body_ache"], tags: ["пентальгин","комбинированный"] },
+  { name: "Но-шпа", nameEn: "No-Spa", qty: 2,
+    desc: "Дротаверин — спазмолитик, при спазмах живота и менструальных болях.",
+    cats: ["spasm","gynecological","digestive","pain_general"], tags: ["дротаверин","drotaverine","no-spa"] },
+  { name: "Найз", nameEn: "Nise", qty: 1,
+    desc: "Нимесулид — НПВС, обезболивает и снимает воспаление.",
+    cats: ["pain_general","inflammation","toothache","joint_pain"], tags: ["нимесулид","nimesulide"] },
+  { name: "Ибупрофен", nameEn: "Ibuprofen", qty: 1,
+    desc: "Жаропонижающее, обезболивающее, противовоспалительное.",
+    cats: ["fever","pain_general","head","inflammation","gynecological","body_ache"], tags: ["ибупрофен","ibuprofen","nurofen","advil"] },
+  { name: "Тамифлю", nameEn: "Tamiflu", qty: 1,
+    desc: "Осельтамивир — противовирусное при гриппе.",
+    cats: ["antiviral","cold_flu"], tags: ["осельтамивир","oseltamivir","flu"] },
+  { name: "Амбробене", nameEn: "Ambrobene", qty: 1,
+    desc: "Амброксол — отхаркивающее при влажном кашле.",
+    cats: ["cough","cough_wet","respiratory","bronchitis"], tags: ["амброксол","ambroxol"] },
+  { name: "Амброксол", nameEn: "Ambroxol", qty: 1,
+    desc: "Отхаркивающее, разжижает мокроту.",
+    cats: ["cough","cough_wet","respiratory","bronchitis"], tags: ["ambroxol"] },
+  { name: "Спазмалгол", nameEn: "Spazmalgol", qty: 1,
+    desc: "Спазмолитик-анальгетик при спастической боли.",
+    cats: ["spasm","pain_general","gynecological"], tags: ["спазмалгон"] },
+  { name: "ОКИ", nameEn: "OKI", qty: 1,
+    desc: "Кетопрофен — раствор для полоскания при сильной боли в горле.",
+    cats: ["throat","pain_general","inflammation"], tags: ["кетопрофен","ketoprofen","полоскание"] },
+  { name: "Cambogestic Pain Relief", nameEn: "Cambogestic", qty: 1,
+    desc: "Обезболивающее.",
+    cats: ["pain_general"], tags: ["pain relief"] },
+  { name: "Хофитол", nameEn: "Hofitol", qty: 1,
+    desc: "Экстракт артишока — для печени, желчегонное, при тошноте.",
+    cats: ["liver","digestive","nausea"], tags: ["артишок","artichoke"] },
+  { name: "Азитромицин Вертекс", nameEn: "Azithromycin Vertex", qty: 1,
+    desc: "Азитромицин — антибиотик-аналог Сумамеда.",
+    cats: ["antibiotic","throat","respiratory","bronchitis"], tags: ["азитромицин","azithromycin"] },
+  { name: "Бронхо-мунал", nameEn: "Broncho-Munal", qty: 1,
+    desc: "Иммуностимулятор — профилактика частых ЛОР и бронхолёгочных инфекций.",
+    cats: ["immune","respiratory","bronchitis"], tags: ["бронхо-мунал","ОМ-85"] },
+  { name: "Цетрин", nameEn: "Cetrin", qty: 1,
+    desc: "Цетиризин — антигистаминное.",
+    cats: ["allergy"], tags: ["цетиризин","cetirizine"] },
+  { name: "Энтерофурил", nameEn: "Enterofuril", qty: 1,
+    desc: "Нифуроксазид — при кишечных инфекциях и диарее.",
+    cats: ["diarrhea","digestive","antibiotic"], tags: ["нифуроксазид","nifuroxazide"] },
+  { name: "Пульмикорт", nameEn: "Pulmicort", qty: 1,
+    desc: "Будесонид — ингаляции при бронхиальной астме, ларингите, обструктивном бронхите.",
+    cats: ["asthma","respiratory","bronchitis"], tags: ["будесонид","budesonide","ингаляция","небулайзер"] },
+  { name: "Hexanova", nameEn: "Hexanova", qty: 1,
+    desc: "Антисептический препарат.",
+    cats: ["antiseptic"], tags: [] },
+  { name: "Смекта", nameEn: "Smecta", qty: 1,
+    desc: "Сорбент — при диарее, изжоге, расстройстве желудка.",
+    cats: ["diarrhea","digestive","poisoning"], tags: ["смектит","smectite"] },
+  { name: "Hayfever Allergy Relief", nameEn: "Hayfever Allergy Relief", qty: 1,
+    desc: "От сезонной аллергии.",
+    cats: ["allergy"], tags: ["hay fever","сенная лихорадка"] },
+  { name: "Кеторолак", nameEn: "Ketorolac", qty: 1,
+    desc: "Сильное обезболивающее НПВС — при зубной и послеоперационной боли.",
+    cats: ["pain_general","pain_severe","toothache","inflammation"], tags: ["кеторолак","ketorolac","кетанов"] },
 ];
 
 /* ============================================================
-   External medicine database for "Add" autocomplete
-   (popular RU/EN meds not necessarily in user's inventory)
+   Reference DB for "Add" autocomplete — common RU/EN meds with cats
    ============================================================ */
 const MEDICINE_DB = [
-  "Парацетамол","Аспирин","Анальгин","Цитрамон","Терафлю","Колдрекс","Фервекс","Антигриппин",
-  "Стрепсилс","Лизобакт","Граммидин","Тантум Верде","Гексорал","Ингалипт","Фарингосепт","Септолете",
-  "Мирамистин","Хлоргексидин","Йод","Зеленка","Перекись водорода","Левомеколь","Солкосерил","Пантенол",
-  "Регидрон","Линекс","Бифидумбактерин","Хилак Форте","Энтерол","Эспумизан","Мезим","Креон","Панкреатин",
-  "Фосфалюгель","Ренни","Алмагель","Маалокс","Гавискон","Омепразол","Пантопразол","Ранитидин","Де-Нол",
-  "Эналаприл","Конкор","Лизиноприл","Амлодипин","Бисопролол","Каптоприл","Лозартан","Валсартан",
-  "Тромбо АСС","Кардиомагнил","Клопидогрел","Варфарин","Аторвастатин","Розувастатин",
-  "Лоратадин","Супрастин","Тавегил","Эриус","Кларитин","Фенистил","Кестин","Кларитин",
-  "Виферон","Кагоцел","Арбидол","Анаферон","Циклоферон","Гриппферон","Деринат","Изопринозин","Имудон","Тонзилгон",
-  "Геделикс","Бромгексин","Стоптуссин","Коделак","Ренгалин","Линкас","Аскорил","Эреспал","Гербион","Туссамаг",
-  "Долфин","Аквалор","Снуп","Тизин","Нафтизин","Виброцил","Изофра","Авамис","Тафен Назаль",
-  "Преднизолон","Гидрокортизон","Дексаметазон","Метилпреднизолон",
-  "Депантенол","Цинковая мазь","Серная мазь","Метрогил","Эритромицин","Тетрациклин",
-  "Цефтриаксон","Доксициклин","Левофлоксацин","Моксифлоксацин","Норфлоксацин","Амоксициллин","Флемоксин",
-  "Метронидазол","Тинидазол","Орнидазол","Альбендазол","Мебендазол","Пирантел","Декарис","Вермокс",
-  "Нистатин","Клотримазол","Тербинафин","Дифлюкан","Пимафуцин",
-  "Гексикон","Бетадин","Тержинан","Полижинакс","Клион-Д","Эпиген","Гинофорт",
-  "Дюфастон","Утрожестан","Ярина","Жанин","Джес","Регулон","Новинет","Линдинет","Силуэт","Постинор","Эскапел",
-  "Кардиомагнил","Курантил","Детралекс","Флебодиа","Венарус","Троксевазин","Гепариновая мазь",
-  "Аевит","Аскорбиновая кислота","Витамин D","Витамин C","Магне B6","Комплевит","Витрум","Супрадин","Алфавит",
-  "Омега-3","Кальций D3 Никомед","Гематоген",
-  "Глицин","Афобазол","Ново-Пассит","Персен","Феназепам","Тенотен","Мелатонин","Донормил",
-  "Парацетамол детский","Эффералган","Панадол","Нурофен",
-  "Drotaverine","Mucinex","Robitussin","Benadryl","Claritin","Allegra","Zyrtec","Tylenol","Advil","Aleve",
-  "Pepto-Bismol","Tums","Imodium","Dramamine","Mylanta","Excedrin","Theraflu","Mucinex","Sudafed PE",
-  "Pseudoephedrine","Loratadine","Cetirizine","Diphenhydramine","Famotidine","Ranitidine","Omeprazole",
-  "Acetaminophen","Ibuprofen","Naproxen","Aspirin","Amoxicillin","Azithromycin","Doxycycline","Ciprofloxacin",
-  "Metronidazole","Fluconazole","Acyclovir","Valacyclovir","Oseltamivir","Tamiflu",
-  "Hydrocortisone","Neosporin","Polysporin","Bacitracin","Calamine","Aquaphor","Cetaphil","Eucerin",
-  "Aspirin","Plavix","Lipitor","Crestor","Lisinopril","Metoprolol","Amlodipine","Losartan",
-  "Levothyroxine","Metformin","Insulin","Albuterol","Ventolin","Symbicort","Advair","Spiriva",
-  "Visine","Murine","Refresh","Systane","Lubricant eye drops",
+  { name: "Парацетамол", nameEn: "Paracetamol", cats: ["fever","pain_general","head","pediatric"], desc: "Жаропонижающее и обезболивающее." },
+  { name: "Аспирин", nameEn: "Aspirin", cats: ["fever","pain_general","head","cardiovascular"], desc: "Ацетилсалициловая кислота — жаропонижающее, разжижает кровь." },
+  { name: "Анальгин", nameEn: "Analgin", cats: ["pain_general","fever","head"], desc: "Метамизол — анальгетик." },
+  { name: "Цитрамон", nameEn: "Citramon", cats: ["pain_general","head"], desc: "Парацетамол + аспирин + кофеин — при головной боли." },
+  { name: "Терафлю", nameEn: "Theraflu", cats: ["cold_flu","fever","nose","pain_general"], desc: "Порошок от симптомов простуды." },
+  { name: "Колдрекс", nameEn: "Coldrex", cats: ["cold_flu","fever","nose"], desc: "Симптоматическое средство от простуды." },
+  { name: "Фервекс", nameEn: "Fervex", cats: ["cold_flu","fever","nose"], desc: "От симптомов простуды." },
+  { name: "Стрепсилс", nameEn: "Strepsils", cats: ["throat","antiseptic"], desc: "Леденцы от боли в горле." },
+  { name: "Лизобакт", nameEn: "Lizobact", cats: ["throat","antiseptic","immune"], desc: "Лизоцим — антисептик для горла." },
+  { name: "Граммидин", nameEn: "Grammidin", cats: ["throat","antibiotic"], desc: "Леденцы с антибиотиком от боли в горле." },
+  { name: "Тантум Верде", nameEn: "Tantum Verde", cats: ["throat","inflammation"], desc: "Спрей-противовоспалительное для горла." },
+  { name: "Гексорал", nameEn: "Hexoral", cats: ["throat","antiseptic"], desc: "Антисептик-спрей для горла." },
+  { name: "Ингалипт", nameEn: "Ingalipt", cats: ["throat","antiseptic"], desc: "Спрей для горла." },
+  { name: "Фарингосепт", nameEn: "Faringosept", cats: ["throat","antiseptic"], desc: "Таблетки для рассасывания." },
+  { name: "Мирамистин", nameEn: "Miramistin", cats: ["antiseptic","throat","skin"], desc: "Антисептик широкого применения." },
+  { name: "Хлоргексидин", nameEn: "Chlorhexidine", cats: ["antiseptic","skin"], desc: "Антисептик." },
+  { name: "Перекись водорода", nameEn: "Hydrogen peroxide", cats: ["antiseptic","skin"], desc: "Антисептик для ран." },
+  { name: "Левомеколь", nameEn: "Levomekol", cats: ["skin","antibiotic"], desc: "Мазь с антибиотиком для ран." },
+  { name: "Солкосерил", nameEn: "Solcoseryl", cats: ["skin"], desc: "Заживляющая мазь." },
+  { name: "Пантенол", nameEn: "Panthenol", cats: ["skin","pediatric"], desc: "Декспантенол — заживляет кожу, ожоги." },
+  { name: "Регидрон", nameEn: "Rehydron", cats: ["diarrhea","digestive"], desc: "Восполнение жидкости и электролитов." },
+  { name: "Линекс", nameEn: "Linex", cats: ["digestive","diarrhea"], desc: "Пробиотик." },
+  { name: "Энтерол", nameEn: "Enterol", cats: ["diarrhea","digestive"], desc: "Пробиотик-сахаромицеты." },
+  { name: "Эспумизан", nameEn: "Espumisan", cats: ["digestive"], desc: "Симетикон — от вздутия и газов." },
+  { name: "Мезим", nameEn: "Mezym", cats: ["digestive"], desc: "Ферменты для пищеварения." },
+  { name: "Креон", nameEn: "Creon", cats: ["digestive"], desc: "Ферменты поджелудочной." },
+  { name: "Фосфалюгель", nameEn: "Phosphalugel", cats: ["digestive"], desc: "Антацид от изжоги." },
+  { name: "Ренни", nameEn: "Rennie", cats: ["digestive"], desc: "Таблетки от изжоги." },
+  { name: "Алмагель", nameEn: "Almagel", cats: ["digestive"], desc: "Антацид-суспензия." },
+  { name: "Маалокс", nameEn: "Maalox", cats: ["digestive"], desc: "Антацид от изжоги." },
+  { name: "Гевискон", nameEn: "Gaviscon", cats: ["digestive"], desc: "От изжоги и рефлюкса." },
+  { name: "Омепразол", nameEn: "Omeprazole", cats: ["digestive"], desc: "Ингибитор протонной помпы — при гастрите, рефлюксе." },
+  { name: "Эналаприл", nameEn: "Enalapril", cats: ["blood_pressure_high","cardiovascular"], desc: "Снижает давление." },
+  { name: "Конкор", nameEn: "Concor", cats: ["blood_pressure_high","cardiovascular"], desc: "Бисопролол — при гипертонии и аритмии." },
+  { name: "Лизиноприл", nameEn: "Lisinopril", cats: ["blood_pressure_high","cardiovascular"], desc: "Снижает давление." },
+  { name: "Амлодипин", nameEn: "Amlodipine", cats: ["blood_pressure_high","cardiovascular"], desc: "Снижает давление." },
+  { name: "Тромбо АСС", nameEn: "Thrombo ASS", cats: ["cardiovascular"], desc: "Низкодозный аспирин для разжижения крови." },
+  { name: "Кардиомагнил", nameEn: "Cardiomagnyl", cats: ["cardiovascular"], desc: "Аспирин + магний." },
+  { name: "Лоратадин", nameEn: "Loratadine", cats: ["allergy"], desc: "Антигистаминное." },
+  { name: "Супрастин", nameEn: "Suprastin", cats: ["allergy"], desc: "Хлоропирамин — антигистаминное (вызывает сонливость)." },
+  { name: "Тавегил", nameEn: "Tavegil", cats: ["allergy"], desc: "Клемастин — антигистаминное." },
+  { name: "Эриус", nameEn: "Erius", cats: ["allergy"], desc: "Дезлоратадин — антигистаминное без седации." },
+  { name: "Кларитин", nameEn: "Claritin", cats: ["allergy"], desc: "Лоратадин — антигистаминное." },
+  { name: "Фенистил", nameEn: "Fenistil", cats: ["allergy","skin"], desc: "Антигистаминное в каплях или гель от зуда." },
+  { name: "Виферон", nameEn: "Viferon", cats: ["antiviral","immune","pediatric"], desc: "Интерферон — иммуномодулятор." },
+  { name: "Кагоцел", nameEn: "Kagocel", cats: ["antiviral","cold_flu"], desc: "Индуктор интерферона." },
+  { name: "Арбидол", nameEn: "Arbidol", cats: ["antiviral","cold_flu"], desc: "Умифеновир — противовирусное." },
+  { name: "Анаферон", nameEn: "Anaferon", cats: ["antiviral","cold_flu","immune"], desc: "Гомеопатическое противовирусное." },
+  { name: "Гриппферон", nameEn: "Grippferon", cats: ["antiviral","cold_flu","nose"], desc: "Интерферон в каплях для носа." },
+  { name: "Геделикс", nameEn: "Hedelix", cats: ["cough","respiratory","bronchitis","pediatric"], desc: "Сироп плюща — отхаркивающее." },
+  { name: "Бромгексин", nameEn: "Bromhexine", cats: ["cough","cough_wet","respiratory"], desc: "Отхаркивающее, разжижает мокроту." },
+  { name: "Стоптуссин", nameEn: "Stoptussin", cats: ["cough","cough_dry"], desc: "От сухого кашля." },
+  { name: "Коделак", nameEn: "Codelac", cats: ["cough","cough_dry"], desc: "От сухого кашля." },
+  { name: "Аскорил", nameEn: "Ascoril", cats: ["cough","respiratory","bronchitis"], desc: "Комбинированное от кашля." },
+  { name: "Эреспал", nameEn: "Erespal", cats: ["cough","respiratory","bronchitis","inflammation"], desc: "Противовоспалительное при заболеваниях дыхательных путей." },
+  { name: "Гербион", nameEn: "Gerbion", cats: ["cough","respiratory","pediatric"], desc: "Сироп от кашля на травах." },
+  { name: "Долфин", nameEn: "Dolphin", cats: ["nose","sinusitis"], desc: "Промывание носа." },
+  { name: "Аквалор", nameEn: "Aqualor", cats: ["nose","pediatric"], desc: "Морская вода для носа." },
+  { name: "Снуп", nameEn: "Snup", cats: ["nose","decongestant"], desc: "Ксилометазолин — спрей от заложенности." },
+  { name: "Тизин", nameEn: "Tizin", cats: ["nose","decongestant"], desc: "Спрей от заложенности." },
+  { name: "Нафтизин", nameEn: "Naphthyzin", cats: ["nose","decongestant"], desc: "Деконгестант." },
+  { name: "Виброцил", nameEn: "Vibrocil", cats: ["nose","decongestant","allergy"], desc: "Деконгестант + антигистаминный компонент." },
+  { name: "Изофра", nameEn: "Isofra", cats: ["nose","sinusitis","antibiotic"], desc: "Антибиотик-спрей для носа." },
+  { name: "Авамис", nameEn: "Avamys", cats: ["nose","allergy","sinusitis"], desc: "Флутиказон — гормональный спрей." },
+  { name: "Преднизолон", nameEn: "Prednisolone", cats: ["inflammation","allergy"], desc: "Стероид при тяжёлом воспалении (по назначению)." },
+  { name: "Гидрокортизон", nameEn: "Hydrocortisone", cats: ["skin","inflammation","allergy"], desc: "Гормональная мазь." },
+  { name: "Цинковая мазь", nameEn: "Zinc ointment", cats: ["skin","pediatric"], desc: "Подсушивающая мазь." },
+  { name: "Цефтриаксон", nameEn: "Ceftriaxone", cats: ["antibiotic"], desc: "Антибиотик-инъекции (по назначению)." },
+  { name: "Доксициклин", nameEn: "Doxycycline", cats: ["antibiotic"], desc: "Антибиотик-тетрациклин." },
+  { name: "Левофлоксацин", nameEn: "Levofloxacin", cats: ["antibiotic","respiratory","urinary"], desc: "Антибиотик-фторхинолон." },
+  { name: "Амоксициллин", nameEn: "Amoxicillin", cats: ["antibiotic","throat","sinusitis"], desc: "Антибиотик пенициллинового ряда." },
+  { name: "Флемоксин", nameEn: "Flemoxin", cats: ["antibiotic","throat","sinusitis"], desc: "Амоксициллин в растворимой форме." },
+  { name: "Метронидазол", nameEn: "Metronidazole", cats: ["antibiotic","vaginal","digestive"], desc: "Противомикробное." },
+  { name: "Декарис", nameEn: "Decaris", cats: ["antibiotic"], desc: "Левамизол — противоглистное." },
+  { name: "Пирантел", nameEn: "Pyrantel", cats: ["antibiotic"], desc: "От паразитов." },
+  { name: "Нистатин", nameEn: "Nystatin", cats: ["antifungal"], desc: "Противогрибковое." },
+  { name: "Клотримазол", nameEn: "Clotrimazole", cats: ["antifungal","vaginal","skin"], desc: "Противогрибковая мазь/свечи." },
+  { name: "Дифлюкан", nameEn: "Diflucan", cats: ["antifungal","vaginal"], desc: "Флуконазол." },
+  { name: "Пимафуцин", nameEn: "Pimafucin", cats: ["antifungal","vaginal"], desc: "Натамицин — при молочнице." },
+  { name: "Тержинан", nameEn: "Tergynan", cats: ["vaginal","antifungal","antibiotic"], desc: "Комбинированные свечи." },
+  { name: "Дюфастон", nameEn: "Duphaston", cats: ["gynecological"], desc: "Дидрогестерон." },
+  { name: "Утрожестан", nameEn: "Utrogestan", cats: ["gynecological"], desc: "Прогестерон." },
+  { name: "Постинор", nameEn: "Postinor", cats: ["contraceptive"], desc: "Экстренная контрацепция." },
+  { name: "Эскапел", nameEn: "Escapel", cats: ["contraceptive"], desc: "Экстренная контрацепция." },
+  { name: "Глицин", nameEn: "Glycine", cats: ["nervous"], desc: "Успокоительная аминокислота." },
+  { name: "Афобазол", nameEn: "Afobazol", cats: ["nervous"], desc: "Лёгкое противотревожное." },
+  { name: "Ново-Пассит", nameEn: "Novo-Passit", cats: ["nervous"], desc: "Растительное успокоительное." },
+  { name: "Персен", nameEn: "Persen", cats: ["nervous"], desc: "Растительное успокоительное." },
+  { name: "Мелатонин", nameEn: "Melatonin", cats: ["nervous"], desc: "Помогает уснуть." },
+  { name: "Эффералган", nameEn: "Efferalgan", cats: ["fever","pain_general","pediatric"], desc: "Парацетамол." },
+  { name: "Панадол", nameEn: "Panadol", cats: ["fever","pain_general","pediatric"], desc: "Парацетамол." },
+  { name: "Нурофен", nameEn: "Nurofen", cats: ["fever","pain_general","inflammation"], desc: "Ибупрофен." },
+  { name: "Витамин D", nameEn: "Vitamin D", cats: ["vitamin"], desc: "Витамин D." },
+  { name: "Витамин C", nameEn: "Vitamin C", cats: ["vitamin","immune"], desc: "Аскорбиновая кислота." },
+  { name: "Магне B6", nameEn: "Magne B6", cats: ["magnesium","vitamin","nervous"], desc: "Магний с витамином B6." },
+  { name: "Компливит", nameEn: "Complivit", cats: ["vitamin"], desc: "Витаминный комплекс." },
+  { name: "Витрум", nameEn: "Vitrum", cats: ["vitamin"], desc: "Витаминный комплекс." },
+  { name: "Супрадин", nameEn: "Supradyn", cats: ["vitamin"], desc: "Поливитамины." },
+  { name: "Омега-3", nameEn: "Omega-3", cats: ["vitamin","cardiovascular"], desc: "Рыбий жир." },
+  { name: "Кальций D3 Никомед", nameEn: "Calcium D3 Nycomed", cats: ["vitamin"], desc: "Кальций с витамином D3." },
+  { name: "Tylenol", nameEn: "Tylenol", cats: ["fever","pain_general","head"], desc: "Acetaminophen — fever and pain." },
+  { name: "Advil", nameEn: "Advil", cats: ["fever","pain_general","inflammation"], desc: "Ibuprofen." },
+  { name: "Aleve", nameEn: "Aleve", cats: ["pain_general","inflammation","joint_pain"], desc: "Naproxen." },
+  { name: "Pepto-Bismol", nameEn: "Pepto-Bismol", cats: ["digestive","diarrhea","nausea"], desc: "Bismuth subsalicylate." },
+  { name: "Tums", nameEn: "Tums", cats: ["digestive"], desc: "Calcium antacid for heartburn." },
+  { name: "Imodium", nameEn: "Imodium", cats: ["diarrhea","digestive"], desc: "Loperamide — stops diarrhea." },
+  { name: "Dramamine", nameEn: "Dramamine", cats: ["nausea","motion_sickness"], desc: "Motion sickness." },
+  { name: "Mucinex", nameEn: "Mucinex", cats: ["cough","cough_wet","respiratory"], desc: "Guaifenesin — chest congestion." },
+  { name: "Robitussin", nameEn: "Robitussin", cats: ["cough","respiratory"], desc: "Cough syrup." },
+  { name: "Benadryl", nameEn: "Benadryl", cats: ["allergy","nervous"], desc: "Diphenhydramine — antihistamine." },
+  { name: "Claritin", nameEn: "Claritin", cats: ["allergy"], desc: "Loratadine — non-drowsy allergy." },
+  { name: "Allegra", nameEn: "Allegra", cats: ["allergy"], desc: "Fexofenadine — allergy." },
+  { name: "Zyrtec", nameEn: "Zyrtec", cats: ["allergy"], desc: "Cetirizine — allergy." },
+  { name: "Sudafed PE", nameEn: "Sudafed PE", cats: ["nose","decongestant","cold_flu"], desc: "Phenylephrine decongestant." },
+  { name: "Neosporin", nameEn: "Neosporin", cats: ["skin","antibiotic","antiseptic"], desc: "Triple antibiotic ointment for cuts." },
+  { name: "Aquaphor", nameEn: "Aquaphor", cats: ["skin","hand_care"], desc: "Healing ointment." },
+  { name: "Visine", nameEn: "Visine", cats: ["eye"], desc: "Eye drops for redness." },
+  { name: "Systane", nameEn: "Systane", cats: ["eye"], desc: "Lubricating eye drops." },
+  { name: "Acyclovir", nameEn: "Acyclovir", cats: ["herpes","skin"], desc: "Cream for cold sores/herpes." },
+  { name: "Albuterol", nameEn: "Albuterol", cats: ["asthma","respiratory"], desc: "Rescue inhaler for asthma." },
+  { name: "Ventolin", nameEn: "Ventolin", cats: ["asthma","respiratory"], desc: "Salbutamol inhaler." },
+  { name: "Levothyroxine", nameEn: "Levothyroxine", cats: ["vitamin"], desc: "Thyroid hormone replacement." },
+  { name: "Metformin", nameEn: "Metformin", cats: ["vitamin"], desc: "Diabetes medication." },
+  { name: "Lisinopril", nameEn: "Lisinopril", cats: ["blood_pressure_high","cardiovascular"], desc: "BP medication." },
+  { name: "Metoprolol", nameEn: "Metoprolol", cats: ["blood_pressure_high","cardiovascular"], desc: "Beta blocker." },
+  { name: "Curantyl", nameEn: "Curantyl", cats: ["cardiovascular"], desc: "Дипиридамол — сосудистый." },
+  { name: "Детралекс", nameEn: "Detralex", cats: ["cardiovascular"], desc: "Венотоник." },
+  { name: "Троксевазин", nameEn: "Troxevasin", cats: ["skin","cardiovascular"], desc: "Гель для вен." },
+  { name: "Гепариновая мазь", nameEn: "Heparin ointment", cats: ["skin"], desc: "От синяков и шишек." },
+  { name: "Тенотен", nameEn: "Tenoten", cats: ["nervous"], desc: "Успокоительное." },
+  { name: "Афлубин", nameEn: "Aflubin", cats: ["antiviral","cold_flu","immune","pediatric"], desc: "Гомеопатическое от простуды." },
+  { name: "Оциллококцинум", nameEn: "Oscillococcinum", cats: ["antiviral","cold_flu"], desc: "Гомеопатическое от гриппа." },
+  { name: "Бронхипрет", nameEn: "Bronchipret", cats: ["cough","bronchitis","respiratory"], desc: "Растительное при кашле." },
+  { name: "Доктор Мом", nameEn: "Doctor Mom", cats: ["cough","respiratory","pediatric"], desc: "Сироп от кашля." },
+  { name: "Тантум Роза", nameEn: "Tantum Rosa", cats: ["vaginal","inflammation"], desc: "Для интимной гигиены." },
+  { name: "Гексикон", nameEn: "Hexicon", cats: ["vaginal","antiseptic"], desc: "Свечи с хлоргексидином." },
+  { name: "Кетонал", nameEn: "Ketonal", cats: ["pain_general","inflammation","joint_pain"], desc: "Кетопрофен." },
+  { name: "Долгит", nameEn: "Dolgit", cats: ["skin","joint_pain","inflammation"], desc: "Ибупрофен в геле." },
+  { name: "Вольтарен", nameEn: "Voltaren", cats: ["pain_general","inflammation","joint_pain","skin"], desc: "Диклофенак." },
+  { name: "Диклофенак", nameEn: "Diclofenac", cats: ["pain_general","inflammation","joint_pain"], desc: "НПВС." },
+  { name: "Найз гель", nameEn: "Nise gel", cats: ["pain_general","inflammation","joint_pain","skin"], desc: "Нимесулид в геле." },
+  { name: "Спазмалгон", nameEn: "Spazmalgon", cats: ["spasm","pain_general","gynecological"], desc: "Спазмолитик-анальгетик." },
+  { name: "Дротаверин", nameEn: "Drotaverine", cats: ["spasm","gynecological","digestive"], desc: "Спазмолитик (Но-шпа аналог)." },
+  { name: "Бускопан", nameEn: "Buscopan", cats: ["spasm","digestive"], desc: "Гиосцин — спазмы ЖКТ." },
 ];
 
 /* ============================================================
    State / Storage
    ============================================================ */
-const STORAGE_KEY = "aptechka.inventory.v1";
+const STORAGE_KEY = "aptechka.inventory.v2";
 let inventory = loadInventory();
 
 function loadInventory() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
+    if (stored) {
+      const arr = JSON.parse(stored);
+      if (Array.isArray(arr) && arr.length) return arr;
+    }
   } catch (e) {}
   return JSON.parse(JSON.stringify(INITIAL_INVENTORY));
 }
@@ -596,7 +1007,7 @@ function saveInventory() {
 }
 
 /* ============================================================
-   Fuzzy matching — typo tolerant, EN/RU friendly
+   Text utilities
    ============================================================ */
 function normalize(str) {
   return (str || "")
@@ -611,113 +1022,227 @@ function levenshtein(a, b) {
   if (a === b) return 0;
   if (!a.length) return b.length;
   if (!b.length) return a.length;
-  const dp = Array.from({length: a.length+1}, () => new Array(b.length+1).fill(0));
-  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
+  const m = a.length, n = b.length;
+  let prev = new Array(n+1);
+  let curr = new Array(n+1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    curr[0] = i;
+    for (let j = 1; j <= n; j++) {
       const cost = a[i-1] === b[j-1] ? 0 : 1;
-      dp[i][j] = Math.min(
-        dp[i-1][j] + 1,
-        dp[i][j-1] + 1,
-        dp[i-1][j-1] + cost
-      );
-      if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) {
-        dp[i][j] = Math.min(dp[i][j], dp[i-2][j-2] + 1);
-      }
+      curr[j] = Math.min(curr[j-1] + 1, prev[j] + 1, prev[j-1] + cost);
     }
+    [prev, curr] = [curr, prev];
   }
-  return dp[a.length][b.length];
-}
-
-function fuzzyScore(query, target) {
-  const q = normalize(query);
-  const t = normalize(target);
-  if (!q) return 0;
-  if (!t) return -Infinity;
-  if (t.startsWith(q)) return 100 - (t.length - q.length) * 0.05;
-  if (t.includes(q)) return 80 - (t.length - q.length) * 0.05;
-  // word-level start match
-  const tWords = t.split(" ");
-  for (const w of tWords) {
-    if (w.startsWith(q)) return 75 - (w.length - q.length) * 0.05;
-  }
-  // levenshtein on whole or first word
-  const dist = Math.min(levenshtein(q, t), levenshtein(q, tWords[0] || ""));
-  const tol = Math.max(1, Math.floor(q.length / 3));
-  if (dist <= tol) return 60 - dist * 5;
-  // partial fuzzy: try substring fuzzy match
-  for (let i = 0; i + q.length <= t.length + tol; i++) {
-    const window = t.slice(i, i + q.length);
-    const d = levenshtein(q, window);
-    if (d <= tol) return 50 - d * 5 - i * 0.1;
-  }
-  return -Infinity;
-}
-
-function searchItems(query, items) {
-  const q = normalize(query);
-  if (!q) return [];
-  const results = [];
-  for (const item of items) {
-    const candidates = [item.name, item.nameEn].filter(Boolean);
-    let best = -Infinity;
-    for (const c of candidates) {
-      const s = fuzzyScore(query, c);
-      if (s > best) best = s;
-    }
-    if (best > -Infinity) results.push({ item, score: best });
-  }
-  results.sort((a, b) => b.score - a.score);
-  return results.slice(0, 8).map(r => r.item);
+  return prev[n];
 }
 
 /* ============================================================
-   Symptom matcher ("AI")
+   Query expansion: maps free-text query → categories + tokens
    ============================================================ */
-function symptomMatch(text) {
+let SYNONYM_INDEX = null;
+function buildSynonymIndex() {
+  if (SYNONYM_INDEX) return SYNONYM_INDEX;
+  // map: normalized term -> set of categories
+  const idx = new Map();
+  for (const [cat, terms] of Object.entries(CATEGORY_TERMS)) {
+    for (const term of terms) {
+      const key = normalize(term);
+      if (!key) continue;
+      if (!idx.has(key)) idx.set(key, new Set());
+      idx.get(key).add(cat);
+    }
+  }
+  SYNONYM_INDEX = idx;
+  return idx;
+}
+
+function expandQuery(query) {
+  const q = normalize(query);
+  if (!q) return { cats: new Set(), tokens: [], original: query, originalNorm: "" };
+  const idx = buildSynonymIndex();
+  const tokens = q.split(" ").filter(t => t.length >= 2);
+  const cats = new Set();
+  // Multi-word phrase matches: try 2-word phrases first
+  for (let i = 0; i < tokens.length - 1; i++) {
+    const phrase = tokens[i] + " " + tokens[i+1];
+    if (idx.has(phrase)) {
+      for (const c of idx.get(phrase)) cats.add(c);
+    }
+  }
+  // Single-token matches
+  for (const token of tokens) {
+    if (idx.has(token)) {
+      for (const c of idx.get(token)) cats.add(c);
+      continue;
+    }
+    // Fuzzy: find best matching synonym key for this token
+    if (token.length >= 4) {
+      let bestKey = null, bestDist = Infinity;
+      for (const key of idx.keys()) {
+        if (key.includes(" ")) continue; // skip phrases here
+        const d = levenshtein(token, key);
+        const tol = Math.max(1, Math.floor(Math.max(token.length, key.length) / 4));
+        if (d <= tol && d < bestDist) {
+          bestDist = d; bestKey = key;
+        }
+      }
+      if (bestKey) for (const c of idx.get(bestKey)) cats.add(c);
+    }
+    // Prefix match: token is a prefix of a known synonym (e.g. "лег" -> "легкие")
+    if (token.length >= 3) {
+      for (const key of idx.keys()) {
+        if (key.startsWith(token) || token.startsWith(key)) {
+          for (const c of idx.get(key)) cats.add(c);
+        }
+      }
+    }
+  }
+  return { cats, tokens, original: query, originalNorm: q };
+}
+
+/* ============================================================
+   Fuzzy name match
+   ============================================================ */
+function fuzzyNameScore(query, target) {
+  const q = normalize(query);
+  const t = normalize(target);
+  if (!q || !t) return 0;
+  if (t === q) return 200;
+  if (t.startsWith(q)) return 150 - (t.length - q.length) * 0.1;
+  if (t.includes(q)) return 120 - (t.length - q.length) * 0.1;
+  const tWords = t.split(" ");
+  for (const w of tWords) {
+    if (w.startsWith(q)) return 110;
+    if (w.includes(q) && q.length >= 3) return 95;
+  }
+  // Levenshtein for typo tolerance
+  const dist = Math.min(levenshtein(q, t), ...tWords.map(w => levenshtein(q, w)));
+  const tol = Math.max(1, Math.floor(q.length / 3));
+  if (dist <= tol) return 80 - dist * 8;
+  // Sliding window for partial fuzzy
+  if (q.length >= 4 && t.length >= q.length) {
+    for (let i = 0; i + q.length <= t.length; i++) {
+      const window = t.slice(i, i + q.length);
+      const d = levenshtein(q, window);
+      if (d <= tol) return 60 - d * 8 - i * 0.05;
+    }
+  }
+  return 0;
+}
+
+/* ============================================================
+   Unified smart search: name + cats + tags + desc
+   ============================================================ */
+function smartSearch(query, items, opts = {}) {
+  const q = normalize(query);
+  if (!q) return [];
+  const exp = expandQuery(query);
+  const maxResults = opts.max || 10;
+  const results = [];
+
+  for (const item of items) {
+    let score = 0;
+    let matched = false;
+
+    // Name matching
+    const ns1 = fuzzyNameScore(query, item.name);
+    const ns2 = fuzzyNameScore(query, item.nameEn || "");
+    const nameScore = Math.max(ns1, ns2);
+    if (nameScore > 0) { score += nameScore; matched = true; }
+
+    // Category overlap
+    const itemCats = item.cats || [];
+    let catHits = 0;
+    for (const cat of exp.cats) {
+      if (itemCats.includes(cat)) catHits++;
+    }
+    if (catHits > 0) {
+      score += 30 + catHits * 15;
+      matched = true;
+    }
+
+    // Tag matching (literal + fuzzy)
+    const tags = (item.tags || []).map(normalize);
+    for (const token of exp.tokens) {
+      if (token.length < 2) continue;
+      for (const tag of tags) {
+        if (!tag) continue;
+        if (tag === token) { score += 25; matched = true; }
+        else if (tag.includes(token) || token.includes(tag)) { score += 12; matched = true; }
+        else if (token.length >= 4 && levenshtein(tag, token) <= 1) { score += 10; matched = true; }
+      }
+    }
+
+    // Description fuzzy
+    const desc = normalize(item.desc || "");
+    if (desc) {
+      for (const token of exp.tokens) {
+        if (token.length >= 4 && desc.includes(token)) { score += 4; matched = true; }
+      }
+    }
+
+    if (matched && score > 0) results.push({ item, score });
+  }
+
+  results.sort((a, b) => b.score - a.score);
+  return results.slice(0, maxResults).map(r => r.item);
+}
+
+/* ============================================================
+   Advice (symptom matcher) — same engine, weighted toward cats
+   ============================================================ */
+function getAdvice(text) {
   const q = normalize(text);
   if (!q || q.length < 3) return [];
-  const words = q.split(" ").filter(w => w.length >= 3);
-  if (!words.length) return [];
-  const scored = [];
+  const exp = expandQuery(text);
+  if (!exp.cats.size && exp.tokens.length === 0) return [];
+  const results = [];
   for (const item of inventory) {
     if (item.qty <= 0) continue;
+    const itemCats = item.cats || [];
     let score = 0;
-    const tags = (item.tags || []).map(normalize);
-    const desc = normalize(item.desc || "");
-    for (const w of words) {
-      for (const tag of tags) {
-        if (tag === w) score += 10;
-        else if (tag.includes(w)) score += 6;
-        else if (w.length >= 4 && levenshtein(w, tag.split(" ")[0]) <= 1) score += 4;
-      }
-      if (desc.includes(w)) score += 2;
+    let catHits = 0;
+    for (const cat of exp.cats) {
+      if (itemCats.includes(cat)) catHits++;
     }
-    if (score > 0) scored.push({ item, score });
+    if (catHits > 0) score += catHits * 20;
+    const tags = (item.tags || []).map(normalize);
+    for (const token of exp.tokens) {
+      for (const tag of tags) {
+        if (tag === token) score += 8;
+        else if (tag.includes(token) || token.includes(tag)) score += 4;
+      }
+    }
+    if (score > 0) results.push({ item, score, catHits });
   }
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, 3).map(s => s.item);
+  results.sort((a, b) => b.score - a.score);
+  return results.slice(0, 4).map(r => r.item);
 }
 
 /* ============================================================
    Rendering
    ============================================================ */
+function escapeHtml(s) {
+  return (s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
 function totalCount() {
-  return inventory.reduce((sum, it) => sum + (it.qty > 0 ? 1 : 0), 0);
+  return inventory.filter(it => it.qty > 0).length;
 }
 
 function renderInventory() {
   const list = document.getElementById("inventoryList");
   const visible = inventory.filter(it => it.qty > 0)
-    .sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    .slice().sort((a, b) => a.name.localeCompare(b.name, "ru"));
   if (!visible.length) {
     list.innerHTML = '<div class="empty">Аптечка пуста</div>';
   } else {
     list.innerHTML = visible.map(it => {
       const qtyLabel = it.qty >= 50 ? "много" : `×${it.qty}`;
-      const dose = it.dose ? `<span class="dose">${escapeHtml(it.dose)}</span>` : "";
-      return `<div class="inv-row"><div class="name">${escapeHtml(it.name)}${dose}</div><div class="qty-badge ${it.qty >= 50 ? 'many' : ''}">${qtyLabel}</div></div>`;
+      const dose = it.dose ? ` <span class="dose">${escapeHtml(it.dose)}</span>` : "";
+      const cls = it.qty >= 50 ? "many" : "";
+      return `<div class="inv-row"><div class="name">${escapeHtml(it.name)}${dose}</div><div class="qty-badge ${cls}">${qtyLabel}</div></div>`;
     }).join("");
   }
   document.getElementById("invCount").textContent = `${totalCount()} позиций`;
@@ -726,9 +1251,9 @@ function renderInventory() {
 function renderSearchResults(query) {
   const box = document.getElementById("searchResults");
   if (!query.trim()) { box.innerHTML = ""; return; }
-  const results = searchItems(query, inventory);
+  const results = smartSearch(query, inventory, { max: 10 });
   if (!results.length) {
-    box.innerHTML = '<div class="result-card unavailable"><div class="meta"><div class="name">Не найдено в аптечке</div><div class="desc">Попробуйте другое название.</div></div></div>';
+    box.innerHTML = '<div class="result-card unavailable"><div class="meta"><div class="name">Ничего не найдено в аптечке</div><div class="desc">Попробуйте другое слово или опишите симптомы в окне ниже.</div></div></div>';
     return;
   }
   box.innerHTML = results.map(it => {
@@ -741,14 +1266,14 @@ function renderSearchResults(query) {
   }).join("");
 }
 
-function renderAI(text) {
+function renderAdvice(text) {
   const card = document.getElementById("aiCard");
   const content = document.getElementById("aiContent");
   if (!text.trim() || text.trim().length < 3) { card.style.display = "none"; return; }
-  const recs = symptomMatch(text);
+  const recs = getAdvice(text);
   card.style.display = "block";
   if (!recs.length) {
-    content.innerHTML = '<div class="ai-empty">Ничего подходящего в аптечке. Попробуйте описать симптомы по-другому или обратитесь к врачу.</div>';
+    content.innerHTML = '<div class="ai-empty">Ничего подходящего в аптечке. Опишите подробнее или обратитесь к врачу.</div>';
     return;
   }
   content.innerHTML = recs.map(it => {
@@ -757,103 +1282,151 @@ function renderAI(text) {
   }).join("");
 }
 
-function escapeHtml(s) {
-  return (s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-}
-
 /* ============================================================
-   Search field wiring
+   Field wiring (search input + clear button)
    ============================================================ */
 function wireField(fieldId, inputId, onInput) {
   const field = document.getElementById(fieldId);
   const input = document.getElementById(inputId);
   const clear = field.querySelector(".clear");
-  input.addEventListener("input", () => {
+  function update() {
     field.classList.toggle("has-value", !!input.value);
     onInput(input.value);
-  });
+  }
+  input.addEventListener("input", update);
   clear.addEventListener("click", () => {
     input.value = "";
     field.classList.remove("has-value");
     onInput("");
     input.focus();
   });
+  if (input.value) update();
 }
 
 wireField("searchField", "searchInput", renderSearchResults);
-wireField("aiField", "aiInput", renderAI);
+wireField("aiField", "aiInput", renderAdvice);
 
 /* ============================================================
-   Add / Remove sheets
+   Modal handling — bulletproof show/hide
    ============================================================ */
-const backdrop = document.getElementById("sheetBackdrop");
-const addSheet = document.getElementById("addSheet");
-const removeSheet = document.getElementById("removeSheet");
-
-function openSheet(sheet) {
-  backdrop.classList.add("open");
-  sheet.classList.add("open");
+function openModal(id) {
+  const m = document.getElementById(id);
+  m.classList.add("show");
+  m.setAttribute("aria-hidden", "false");
 }
-function closeSheets() {
-  backdrop.classList.remove("open");
-  addSheet.classList.remove("open");
-  removeSheet.classList.remove("open");
+function closeModal(id) {
+  const m = document.getElementById(id);
+  m.classList.remove("show");
+  m.setAttribute("aria-hidden", "true");
+}
+function closeAllModals() {
+  closeModal("addModal");
+  closeModal("removeModal");
   resetAddSheet();
   resetRemoveSheet();
 }
-backdrop.addEventListener("click", closeSheets);
 
-document.getElementById("btnAdd").addEventListener("click", () => openSheet(addSheet));
-document.getElementById("btnRemove").addEventListener("click", () => openSheet(removeSheet));
+document.querySelectorAll('[data-close="1"]').forEach(el => {
+  el.addEventListener("click", closeAllModals);
+});
 
-/* --- ADD --- */
-let addSelectedName = null;
+document.getElementById("btnAdd").addEventListener("click", () => {
+  openModal("addModal");
+  setTimeout(() => document.getElementById("addInput").focus(), 100);
+});
+document.getElementById("btnRemove").addEventListener("click", () => {
+  openModal("removeModal");
+  setTimeout(() => document.getElementById("removeInput").focus(), 100);
+});
+
+/* ============================================================
+   ADD flow
+   ============================================================ */
+let addSelected = null;
 let addQty = 1;
 
 function findInventoryItem(name) {
   const n = normalize(name);
   return inventory.find(it => normalize(it.name) === n || normalize(it.nameEn || "") === n);
 }
+function findDBItem(name) {
+  const n = normalize(name);
+  return MEDICINE_DB.find(it => normalize(it.name) === n || normalize(it.nameEn || "") === n);
+}
 
 function buildAddSuggestions(q) {
   const box = document.getElementById("addSuggestions");
   const query = q.trim();
   if (!query) { box.innerHTML = ""; return; }
-  const invMatches = searchItems(query, inventory).map(it => ({ name: it.name, inInventory: true, item: it }));
-  const dbMatches = searchItems(query, MEDICINE_DB.map(n => ({ name: n, nameEn: n })))
-    .filter(it => !invMatches.find(m => normalize(m.name) === normalize(it.name)))
-    .map(it => ({ name: it.name, inInventory: false }));
-  const exactInInv = invMatches.find(m => normalize(m.name) === normalize(query));
-  const exactInDb = MEDICINE_DB.find(n => normalize(n) === normalize(query));
-  const allowFreetext = !exactInInv && !exactInDb && query.length >= 2;
-  const items = [...invMatches.slice(0, 5), ...dbMatches.slice(0, 5)];
-  if (allowFreetext) items.unshift({ name: query, inInventory: false, freetext: true });
+
+  const invMatches = smartSearch(query, inventory, { max: 5 });
+  const dbMatches = smartSearch(query, MEDICINE_DB, { max: 8 })
+    .filter(it => !invMatches.find(m => normalize(m.name) === normalize(it.name) || normalize(m.nameEn || "") === normalize(it.nameEn || "")));
+
+  const exactInInv = invMatches.find(m => normalize(m.name) === normalize(query) || normalize(m.nameEn || "") === normalize(query));
+  const exactInDb = MEDICINE_DB.find(it => normalize(it.name) === normalize(query) || normalize(it.nameEn || "") === normalize(query));
+  const showFreetext = !exactInInv && !exactInDb && query.length >= 2;
+
+  const items = [];
+  if (showFreetext) items.push({ kind: "freetext", name: query });
+  invMatches.forEach(it => items.push({ kind: "inv", item: it }));
+  dbMatches.forEach(it => items.push({ kind: "db", item: it }));
+
   if (!items.length) {
     box.innerHTML = '<div class="sug-empty">Ничего не найдено</div>';
     return;
   }
-  box.innerHTML = items.map((it, idx) => {
-    const tag = it.inInventory ? `<span class="tag">в аптечке ×${it.item.qty}</span>` : (it.freetext ? `<span class="tag new">добавить как есть</span>` : `<span class="tag new">новое</span>`);
-    return `<div class="sug-row" data-name="${escapeHtml(it.name)}" data-inv="${it.inInventory ? '1' : '0'}"><div class="name">${escapeHtml(it.name)}</div>${tag}</div>`;
+
+  box.innerHTML = items.map((row, idx) => {
+    let tag = "";
+    let name = "";
+    if (row.kind === "freetext") {
+      tag = '<span class="tag new">добавить как есть</span>';
+      name = escapeHtml(row.name);
+    } else if (row.kind === "inv") {
+      tag = `<span class="tag have">в аптечке ×${row.item.qty}</span>`;
+      name = escapeHtml(row.item.name);
+    } else {
+      tag = '<span class="tag new">новое</span>';
+      name = escapeHtml(row.item.name);
+    }
+    return `<div class="sug-row" data-idx="${idx}"><div class="name">${name}</div>${tag}</div>`;
   }).join("");
-  box.querySelectorAll(".sug-row").forEach(row => {
-    row.addEventListener("click", () => {
-      addSelectedName = row.getAttribute("data-name");
-      document.getElementById("addInput").value = addSelectedName;
-      document.getElementById("addField").classList.add("has-value");
-      box.innerHTML = "";
+
+  box.querySelectorAll(".sug-row").forEach(rowEl => {
+    rowEl.addEventListener("click", () => {
+      const i = parseInt(rowEl.getAttribute("data-idx"), 10);
+      const row = items[i];
+      if (row.kind === "freetext") {
+        addSelected = { name: row.name, fromDB: false };
+      } else if (row.kind === "inv") {
+        addSelected = { name: row.item.name, fromInventory: true, item: row.item };
+      } else {
+        addSelected = { name: row.item.name, fromDB: true, dbItem: row.item };
+      }
       showAddQty();
     });
   });
 }
 
 function showAddQty() {
+  if (!addSelected) return;
   addQty = 1;
   document.getElementById("addQty").textContent = addQty;
+  const label = document.getElementById("addSelectedLabel");
+  let descLine = "";
+  if (addSelected.fromInventory) descLine = `Уже в аптечке: <strong>×${addSelected.item.qty}</strong>`;
+  else if (addSelected.fromDB) descLine = escapeHtml(addSelected.dbItem.desc || "Новая запись");
+  else descLine = "Будет добавлено как есть";
+  label.innerHTML = `<strong>${escapeHtml(addSelected.name)}</strong><br><span style="color:var(--text-soft);font-size:13px">${descLine}</span>`;
   document.getElementById("addQtySection").style.display = "block";
+  document.getElementById("addSuggestions").innerHTML = "";
+  document.getElementById("addInput").value = addSelected.name;
+  document.getElementById("addField").classList.add("has-value");
 }
+
 function resetAddSheet() {
-  addSelectedName = null;
+  addSelected = null;
   addQty = 1;
   const input = document.getElementById("addInput");
   input.value = "";
@@ -871,28 +1444,45 @@ document.getElementById("addPlus").addEventListener("click", () => {
 });
 
 document.getElementById("addConfirm").addEventListener("click", () => {
-  if (!addSelectedName) return;
-  const existing = findInventoryItem(addSelectedName);
-  if (existing) {
-    existing.qty += addQty;
+  if (!addSelected) return;
+  if (addSelected.fromInventory) {
+    addSelected.item.qty += addQty;
+  } else if (addSelected.fromDB) {
+    const db = addSelected.dbItem;
+    inventory.push({
+      name: db.name,
+      nameEn: db.nameEn,
+      qty: addQty,
+      desc: db.desc || "Добавлено вручную.",
+      cats: db.cats ? db.cats.slice() : [],
+      tags: db.tags ? db.tags.slice() : []
+    });
   } else {
-    inventory.push({ name: addSelectedName, qty: addQty, desc: "Добавлено вручную.", tags: [] });
+    inventory.push({
+      name: addSelected.name,
+      qty: addQty,
+      desc: "Добавлено вручную.",
+      cats: [],
+      tags: []
+    });
   }
   saveInventory();
   renderInventory();
-  closeSheets();
+  closeAllModals();
 });
 
 wireField("addField", "addInput", (v) => {
   if (!v) {
     document.getElementById("addQtySection").style.display = "none";
-    addSelectedName = null;
+    addSelected = null;
   }
   buildAddSuggestions(v);
 });
 
-/* --- REMOVE --- */
-let removeSelectedName = null;
+/* ============================================================
+   REMOVE flow
+   ============================================================ */
+let removeSelected = null;
 let removeQty = 1;
 let removeMax = 1;
 
@@ -900,34 +1490,41 @@ function buildRemoveSuggestions(q) {
   const box = document.getElementById("removeSuggestions");
   const query = q.trim();
   if (!query) { box.innerHTML = ""; return; }
-  const matches = searchItems(query, inventory).filter(it => it.qty > 0);
+  const matches = smartSearch(query, inventory.filter(it => it.qty > 0), { max: 8 });
   if (!matches.length) {
     box.innerHTML = '<div class="sug-empty">Нет в аптечке</div>';
     return;
   }
-  box.innerHTML = matches.map(it => {
-    return `<div class="sug-row" data-name="${escapeHtml(it.name)}"><div class="name">${escapeHtml(it.name)}</div><span class="tag">×${it.qty}</span></div>`;
+  box.innerHTML = matches.map((it, idx) => {
+    const qtyLabel = it.qty >= 50 ? "много" : `×${it.qty}`;
+    return `<div class="sug-row" data-idx="${idx}"><div class="name">${escapeHtml(it.name)}</div><span class="tag">${qtyLabel}</span></div>`;
   }).join("");
-  box.querySelectorAll(".sug-row").forEach(row => {
-    row.addEventListener("click", () => {
-      removeSelectedName = row.getAttribute("data-name");
-      const item = findInventoryItem(removeSelectedName);
-      removeMax = item ? item.qty : 1;
-      document.getElementById("removeInput").value = removeSelectedName;
-      document.getElementById("removeField").classList.add("has-value");
-      box.innerHTML = "";
+  box.querySelectorAll(".sug-row").forEach(rowEl => {
+    rowEl.addEventListener("click", () => {
+      const i = parseInt(rowEl.getAttribute("data-idx"), 10);
+      const item = matches[i];
+      removeSelected = item;
+      removeMax = item.qty >= 50 ? 99 : item.qty;
       showRemoveQty();
     });
   });
 }
 
 function showRemoveQty() {
+  if (!removeSelected) return;
   removeQty = 1;
   document.getElementById("removeQty").textContent = removeQty;
+  const label = document.getElementById("removeSelectedLabel");
+  const inStock = removeSelected.qty >= 50 ? "много" : `×${removeSelected.qty}`;
+  label.innerHTML = `<strong>${escapeHtml(removeSelected.name)}</strong><br><span style="color:var(--text-soft);font-size:13px">В аптечке: ${inStock}</span>`;
   document.getElementById("removeQtySection").style.display = "block";
+  document.getElementById("removeSuggestions").innerHTML = "";
+  document.getElementById("removeInput").value = removeSelected.name;
+  document.getElementById("removeField").classList.add("has-value");
 }
+
 function resetRemoveSheet() {
-  removeSelectedName = null;
+  removeSelected = null;
   removeQty = 1;
   removeMax = 1;
   document.getElementById("removeInput").value = "";
@@ -945,22 +1542,20 @@ document.getElementById("removePlus").addEventListener("click", () => {
 });
 
 document.getElementById("removeConfirm").addEventListener("click", () => {
-  if (!removeSelectedName) return;
-  const item = findInventoryItem(removeSelectedName);
-  if (!item) { closeSheets(); return; }
-  item.qty = Math.max(0, item.qty - removeQty);
-  if (item.qty === 0) {
-    inventory = inventory.filter(it => it !== item);
+  if (!removeSelected) return;
+  removeSelected.qty = Math.max(0, removeSelected.qty - removeQty);
+  if (removeSelected.qty === 0) {
+    inventory = inventory.filter(it => it !== removeSelected);
   }
   saveInventory();
   renderInventory();
-  closeSheets();
+  closeAllModals();
 });
 
 wireField("removeField", "removeInput", (v) => {
   if (!v) {
     document.getElementById("removeQtySection").style.display = "none";
-    removeSelectedName = null;
+    removeSelected = null;
   }
   buildRemoveSuggestions(v);
 });
